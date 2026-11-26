@@ -1,0 +1,644 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
+    <string name="app_name">Bitácora</string>
+
+    <!-- Navigation -->
+    <string name="tab_upcoming">Próximos</string>
+    <string name="tab_items">Elementos</string>
+    <string name="tab_history">Historial</string>
+    <string name="settings_title">Ajustes</string>
+
+    <!-- Common actions -->
+    <string name="action_search">Buscar</string>
+    <string name="action_settings">Ajustes</string>
+    <string name="action_back">Volver</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_ok">Aceptar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_more">Más opciones</string>
+    <string name="action_share">Compartir</string>
+    <string name="action_record">Registrar</string>
+    <string name="action_clear_search">Borrar búsqueda</string>
+    <string name="action_discard">Descartar</string>
+    <string name="action_keep_editing">Seguir editando</string>
+    <string name="action_choose_date">Elegir fecha</string>
+    <string name="action_choose_time">Elegir hora</string>
+    <string name="action_add_time">Agregar hora</string>
+    <string name="action_remove_time">Quitar hora</string>
+    <string name="action_mark_done">Marcar como hecho</string>
+    <string name="action_snooze">Posponer</string>
+    <string name="action_open_item">Ver elemento</string>
+    <string name="action_stop_reminding">Dejar de recordar</string>
+
+    <string name="discard_title">¿Descartar los cambios?</string>
+    <string name="discard_body">Lo que escribiste no se guardará.</string>
+    <string name="cannot_undo">Esta acción no se puede deshacer.</string>
+    <string name="error_generic">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="state_expanded">Expandido</string>
+    <string name="state_collapsed">Contraído</string>
+    <string name="filter_all">Todas</string>
+
+    <!-- Formats (SPEC 5.10) -->
+    <string name="currency_symbol">$</string>
+    <string name="format_clp">$%1$s</string>
+    <string name="format_date_relative">%1$s · %2$s</string>
+    <string name="format_two_parts">%1$s · %2$s</string>
+    <string name="format_three_parts">%1$s · %2$s · %3$s</string>
+    <string name="format_meter">%1$s %2$s</string>
+    <string name="format_at_time">a las %1$s</string>
+    <string name="format_group_count">%1$s (%2$d)</string>
+    <string name="format_emoji_name">%1$s %2$s</string>
+    <string name="format_label_value">%1$s: %2$s</string>
+
+    <!-- Relative dates (SPEC 5.10) -->
+    <string name="relative_today">hoy</string>
+    <string name="relative_tomorrow">mañana</string>
+    <string name="relative_yesterday">ayer</string>
+    <plurals name="relative_days_ago">
+        <item quantity="one">hace %d día</item>
+        <item quantity="many">hace %d días</item>
+        <item quantity="other">hace %d días</item>
+    </plurals>
+    <plurals name="relative_in_days">
+        <item quantity="one">en %d día</item>
+        <item quantity="many">en %d días</item>
+        <item quantity="other">en %d días</item>
+    </plurals>
+    <plurals name="relative_months_ago">
+        <item quantity="one">hace %d mes</item>
+        <item quantity="many">hace %d meses</item>
+        <item quantity="other">hace %d meses</item>
+    </plurals>
+    <plurals name="relative_in_months">
+        <item quantity="one">en %d mes</item>
+        <item quantity="many">en %d meses</item>
+        <item quantity="other">en %d meses</item>
+    </plurals>
+    <plurals name="relative_years_ago">
+        <item quantity="one">hace %d año</item>
+        <item quantity="many">hace %d años</item>
+        <item quantity="other">hace %d años</item>
+    </plurals>
+    <plurals name="relative_in_years">
+        <item quantity="one">en %d año</item>
+        <item quantity="many">en %d años</item>
+        <item quantity="other">en %d años</item>
+    </plurals>
+
+    <!-- Reminder status (SPEC 5.7) -->
+    <string name="status_overdue">Vencido</string>
+    <string name="status_due_today">Vence hoy</string>
+    <string name="status_soon">Pronto</string>
+    <string name="status_up_to_date">Al día</string>
+    <string name="status_no_estimate">Sin fecha estimada</string>
+
+    <!-- Repetition (RF-05) -->
+    <plurals name="recurrence_every_days">
+        <item quantity="one">Cada día</item>
+        <item quantity="many">Cada %d días</item>
+        <item quantity="other">Cada %d días</item>
+    </plurals>
+    <plurals name="recurrence_every_weeks">
+        <item quantity="one">Cada semana</item>
+        <item quantity="many">Cada %d semanas</item>
+        <item quantity="other">Cada %d semanas</item>
+    </plurals>
+    <plurals name="recurrence_every_months">
+        <item quantity="one">Cada mes</item>
+        <item quantity="many">Cada %d meses</item>
+        <item quantity="other">Cada %d meses</item>
+    </plurals>
+    <plurals name="recurrence_every_years">
+        <item quantity="one">Cada año</item>
+        <item quantity="many">Cada %d años</item>
+        <item quantity="other">Cada %d años</item>
+    </plurals>
+    <string name="recurrence_meter_only">Cada %1$s</string>
+    <string name="recurrence_time_or_meter">%1$s o %2$s</string>
+    <plurals name="unit_days">
+        <item quantity="one">día</item>
+        <item quantity="many">días</item>
+        <item quantity="other">días</item>
+    </plurals>
+    <plurals name="unit_weeks">
+        <item quantity="one">semana</item>
+        <item quantity="many">semanas</item>
+        <item quantity="other">semanas</item>
+    </plurals>
+    <plurals name="unit_months">
+        <item quantity="one">mes</item>
+        <item quantity="many">meses</item>
+        <item quantity="other">meses</item>
+    </plurals>
+    <plurals name="unit_years">
+        <item quantity="one">año</item>
+        <item quantity="many">años</item>
+        <item quantity="other">años</item>
+    </plurals>
+    <string name="repeat_every">Cada</string>
+    <string name="error_interval_range">Un número entre 1 y 999</string>
+    <string name="error_meter_interval">Un número mayor que 0</string>
+
+    <!-- Advance notice (RF-05, SPEC 5.11) -->
+    <string name="advance_days_title">Avisar con anticipación</string>
+    <string name="advance_same_day">El mismo día</string>
+    <plurals name="advance_days_before">
+        <item quantity="one">%d día antes</item>
+        <item quantity="many">%d días antes</item>
+        <item quantity="other">%d días antes</item>
+    </plurals>
+    <string name="advance_minutes_title">Aviso el mismo día</string>
+    <string name="advance_at_time">A la hora</string>
+    <string name="advance_minutes_before">%1$d min antes</string>
+    <plurals name="advance_hours_before">
+        <item quantity="one">%d hora antes</item>
+        <item quantity="many">%d horas antes</item>
+        <item quantity="other">%d horas antes</item>
+    </plurals>
+
+    <!-- Date shortcuts (RF-09) -->
+    <string name="shortcut_one_week">1 semana</string>
+    <string name="shortcut_one_month">1 mes</string>
+    <string name="shortcut_three_months">3 meses</string>
+    <string name="shortcut_six_months">6 meses</string>
+    <string name="shortcut_one_year">1 año</string>
+
+    <!-- Upcoming (RF-13, RF-14) -->
+    <string name="upcoming_empty_title">Nada pendiente</string>
+    <string name="upcoming_empty_body">Cuando una actividad se repita o crees un recordatorio, aparecerá aquí con su fecha.</string>
+    <string name="group_overdue">Vencidos</string>
+    <string name="group_today">Hoy</string>
+    <string name="group_next_7_days">Próximos 7 días</string>
+    <string name="group_next_30_days">Próximos 30 días</string>
+    <string name="group_later">Más adelante</string>
+    <string name="group_no_estimate">Sin fecha estimada</string>
+    <string name="upcoming_snoozed_until">Pospuesto hasta el %1$s</string>
+    <string name="snooze_title">Posponer los avisos hasta</string>
+    <string name="snooze_one_day">1 día</string>
+    <string name="snooze_one_week">1 semana</string>
+    <string name="snooze_one_month">1 mes</string>
+    <string name="snooze_pick_date">Elegir fecha</string>
+    <string name="stop_reminding_title">¿Dejar de recordar «%1$s»?</string>
+    <string name="stop_reminding_body">Se apagará «Recordarme» en esta actividad. Su historial no cambia y puedes volver a activarlo al editarla.</string>
+    <string name="pick_item_title">¿De qué elemento?</string>
+
+    <!-- Notifications (SPEC 8) -->
+    <string name="notice_channel_name">Recordatorios</string>
+    <string name="notice_title">%1$s %2$s: %3$s</string>
+    <string name="notice_due_on">Vence el %1$s, %2$s</string>
+    <string name="notice_tomorrow_at">Mañana a las %1$s</string>
+    <string name="notice_on_date_at">El %1$s a las %2$s, %3$s</string>
+    <string name="notice_due_today">Vence hoy</string>
+    <string name="notice_today_at">Hoy a las %1$s</string>
+    <string name="notice_overdue">Vencido %1$s</string>
+    <string name="notice_now_at">Ahora, a las %1$s</string>
+    <plurals name="notice_in_minutes">
+        <item quantity="one">En %1$d minuto, a las %2$s</item>
+        <item quantity="many">En %1$d minutos, a las %2$s</item>
+        <item quantity="other">En %1$d minutos, a las %2$s</item>
+    </plurals>
+    <plurals name="notice_in_hours">
+        <item quantity="one">En %1$d hora, a las %2$s</item>
+        <item quantity="many">En %1$d horas, a las %2$s</item>
+        <item quantity="other">En %1$d horas, a las %2$s</item>
+    </plurals>
+    <string name="notice_snooze_week">Posponer 1 semana</string>
+    <string name="notice_private">Tienes un recordatorio</string>
+    <plurals name="notice_summary">
+        <item quantity="one">%d recordatorio</item>
+        <item quantity="many">%d recordatorios</item>
+        <item quantity="other">%d recordatorios</item>
+    </plurals>
+    <string name="notice_test_title">Notificación de prueba</string>
+    <string name="notice_test_text">Así te avisará Bitácora. Tócala para abrir la app.</string>
+    <string name="upcoming_notifications_off">Las notificaciones están desactivadas: no te llegarán los avisos.</string>
+    <string name="action_open_notification_settings">Activar notificaciones</string>
+
+    <!-- Settings (RF-30) -->
+    <string name="settings_section_notices">Avisos</string>
+    <string name="settings_notify_time">Hora de aviso</string>
+    <string name="settings_notify_time_value">Todos los días a las %1$s</string>
+    <string name="settings_overdue_repeat">Repetir avisos de vencidos</string>
+    <string name="settings_overdue_no_repeat">No repetir</string>
+    <plurals name="settings_overdue_every">
+        <item quantity="one">Cada día</item>
+        <item quantity="many">Cada %d días</item>
+        <item quantity="other">Cada %d días</item>
+    </plurals>
+    <string name="settings_default_advance">Aviso anticipado por defecto</string>
+    <string name="settings_test_notification">Probar notificación</string>
+    <string name="settings_test_sent">Notificación enviada</string>
+    <string name="settings_test_blocked">Las notificaciones están desactivadas</string>
+    <string name="settings_run_check_now">Revisar avisos ahora (debug)</string>
+    <string name="settings_notifications_off">Las notificaciones están desactivadas: Bitácora no puede avisarte.</string>
+    <string name="settings_exact_alarms_off">Las alarmas exactas están desactivadas: los recordatorios con hora pueden avisar con atraso.</string>
+    <string name="action_allow_exact_alarms">Permitir alarmas exactas</string>
+    <string name="settings_section_privacy">Privacidad</string>
+    <string name="settings_lock">Bloquear la app</string>
+    <string name="settings_lock_hint">Con tu huella o el bloqueo del teléfono, al abrirla y al volver después de 1 minuto</string>
+    <string name="settings_lock_unavailable">Configura un bloqueo de pantalla en el teléfono para usar esta opción</string>
+    <string name="settings_secure_screen">Ocultar en apps recientes</string>
+    <string name="settings_secure_screen_hint">Tampoco se podrán tomar capturas de pantalla</string>
+    <string name="settings_section_backup">Respaldo</string>
+    <string name="settings_backup_row">Exportar o importar tus datos</string>
+
+    <!-- Lock (RF-32) -->
+    <string name="lock_title">Bitácora está bloqueada</string>
+    <string name="lock_body">Usa tu huella o el bloqueo del teléfono para entrar.</string>
+    <string name="action_unlock">Desbloquear</string>
+    <string name="lock_prompt_title">Desbloquear Bitácora</string>
+    <string name="lock_prompt_subtitle">Usa tu huella o el bloqueo del teléfono</string>
+
+    <!-- Backup (RF-27 to RF-29, SPEC 11) -->
+    <string name="backup_title">Respaldo</string>
+    <string name="backup_export_title">Exportar</string>
+    <string name="backup_export_body">Guarda tus elementos, registros, recordatorios y adjuntos en un archivo .zip, donde elijas: también en Google Drive.</string>
+    <string name="backup_export_warning">El archivo no va cifrado y contiene todos tus datos, incluidos los de salud. Guárdalo en un lugar seguro.</string>
+    <string name="backup_export_action">Exportar</string>
+    <string name="backup_last">Último respaldo: %1$s</string>
+    <string name="backup_never">Todavía no has hecho un respaldo.</string>
+    <string name="backup_import_title">Importar</string>
+    <string name="backup_import_body">Reemplaza todos tus datos por los de un respaldo de Bitácora.</string>
+    <string name="backup_import_action">Importar</string>
+    <string name="backup_exporting">Exportando…</string>
+    <string name="backup_importing">Importando…</string>
+    <string name="backup_import_confirm_title">¿Importar este respaldo?</string>
+    <string name="backup_import_confirm_body">Respaldo %1$s. Esto reemplaza todos tus datos actuales.</string>
+    <string name="backup_summary">del %1$s, con %2$s, %3$s y %4$s</string>
+    <plurals name="backup_items">
+        <item quantity="one">%d elemento</item>
+        <item quantity="many">%d elementos</item>
+        <item quantity="other">%d elementos</item>
+    </plurals>
+    <plurals name="backup_entries">
+        <item quantity="one">%d registro</item>
+        <item quantity="many">%d registros</item>
+        <item quantity="other">%d registros</item>
+    </plurals>
+    <plurals name="backup_attachments">
+        <item quantity="one">%d adjunto</item>
+        <item quantity="many">%d adjuntos</item>
+        <item quantity="other">%d adjuntos</item>
+    </plurals>
+    <string name="backup_exported">Respaldo guardado</string>
+    <string name="backup_export_failed">No se pudo guardar el respaldo</string>
+    <string name="backup_imported">Datos importados</string>
+    <string name="backup_newer_version">Este respaldo es de una versión más nueva de Bitácora</string>
+    <string name="backup_not_a_backup">Este archivo no es un respaldo de Bitácora</string>
+    <string name="backup_damaged">El respaldo está dañado: no se cambió nada</string>
+    <string name="upcoming_backup_due">Tu último respaldo tiene más de 30 días.</string>
+    <string name="upcoming_backup_never">Todavía no has respaldado tus datos.</string>
+
+    <string name="settings_section_appearance">Apariencia</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Como el teléfono</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="settings_dynamic_color">Color dinámico</string>
+    <string name="settings_dynamic_color_hint">Usa los colores de tu fondo de pantalla</string>
+    <string name="settings_dynamic_color_unavailable">Disponible desde Android 12</string>
+    <string name="settings_section_categories">Categorías</string>
+    <string name="settings_categories_row">Crear, renombrar, ordenar y marcar como sensibles</string>
+    <string name="settings_generate_sample">Generar 2.000 registros de prueba (debug)</string>
+    <plurals name="settings_sample_generated">
+        <item quantity="one">Se generó %d registro de prueba</item>
+        <item quantity="many">Se generaron %d registros de prueba</item>
+        <item quantity="other">Se generaron %d registros de prueba</item>
+    </plurals>
+
+    <!-- Categories (RF-31) -->
+    <string name="categories_title">Categorías</string>
+    <string name="categories_new">Nueva categoría</string>
+    <string name="category_form_edit_title">Editar categoría</string>
+    <string name="category_name">Nombre</string>
+    <string name="category_emoji">Emoji</string>
+    <string name="category_sensitive">Categoría sensible</string>
+    <string name="category_sensitive_hint">Sus notificaciones no muestran detalles en la pantalla bloqueada</string>
+    <string name="category_sensitive_label">Sensible</string>
+    <string name="category_no_items">Sin elementos</string>
+    <plurals name="category_items">
+        <item quantity="one">%d elemento</item>
+        <item quantity="many">%d elementos</item>
+        <item quantity="other">%d elementos</item>
+    </plurals>
+    <string name="category_move_up">Subir «%1$s»</string>
+    <string name="category_move_down">Bajar «%1$s»</string>
+    <string name="category_delete_title">¿Eliminar «%1$s»?</string>
+    <string name="category_delete_body">No tiene elementos. Esta acción no se puede deshacer.</string>
+    <string name="category_delete_blocked_title">No se puede eliminar «%1$s»</string>
+    <plurals name="category_delete_blocked_body">
+        <item quantity="one">Tiene %d elemento: muévelo a otra categoría o elimínalo primero.</item>
+        <item quantity="many">Tiene %d elementos: muévelos a otra categoría o elimínalos primero.</item>
+        <item quantity="other">Tiene %d elementos: muévelos a otra categoría o elimínalos primero.</item>
+    </plurals>
+    <string name="error_category_duplicate">Ya existe una categoría con ese nombre</string>
+    <string name="error_emoji_required">Elige un emoji</string>
+
+    <string name="settings_section_widget">Widget</string>
+    <string name="settings_add_widget">Agregar widget a la pantalla de inicio</string>
+    <string name="settings_widget_unsupported">Tu pantalla de inicio no permite agregarlo desde aquí. Mantén presionado un espacio libre del inicio y búscalo en Widgets.</string>
+
+    <!-- Home screen widget (RF-33) -->
+    <string name="widget_label">Próximos</string>
+    <string name="widget_description">Tus próximos 3 vencimientos, con un botón para registrar</string>
+    <string name="widget_title">Próximos</string>
+    <string name="widget_nothing">Nada pendiente</string>
+    <string name="widget_private">Recordatorio privado</string>
+    <string name="widget_overdue">vencido %1$s</string>
+    <string name="widget_locked_none">Nada vencido ni para hoy</string>
+    <plurals name="widget_locked_overdue">
+        <item quantity="one">%d vencido</item>
+        <item quantity="many">%d vencidos</item>
+        <item quantity="other">%d vencidos</item>
+    </plurals>
+    <plurals name="widget_locked_today">
+        <item quantity="one">%d para hoy</item>
+        <item quantity="many">%d para hoy</item>
+        <item quantity="other">%d para hoy</item>
+    </plurals>
+
+    <string name="settings_section_about">Acerca de</string>
+    <string name="settings_version">Bitácora %1$s</string>
+
+    <!-- History and search (RF-21, RF-22) -->
+    <string name="history_search_hint">Buscar en el historial</string>
+    <string name="history_empty_title">Todavía no hay registros</string>
+    <string name="history_empty_body">Lo que registres aparecerá aquí, ordenado por mes.</string>
+    <string name="history_none_in_view">No hay registros en esta vista.</string>
+    <string name="history_has_attachments">Tiene adjuntos</string>
+
+    <!-- Spending (RF-23) -->
+    <string name="spending_label">Gasto</string>
+    <string name="spending_value">Este año %1$s · Total %2$s</string>
+
+    <!-- Templates and starting point (RF-02, SPEC 13) -->
+    <string name="template_picker_title">Nuevo elemento</string>
+    <string name="template_blank">Elemento en blanco</string>
+    <string name="template_blank_hint">Lo completas tú desde cero</string>
+    <string name="templates_disclaimer">Los intervalos son sugerencias genéricas. Ajústalos a la pauta de tu auto, a lo que diga tu dentista o a lo que indique el fabricante.</string>
+    <string name="action_use_template">Usar una plantilla</string>
+    <string name="starting_point_title">Punto de partida</string>
+    <string name="starting_point_intro">Todo es opcional: completa lo que sepas y lo demás lo agregas después.</string>
+    <string name="starting_point_last_time">¿Cuándo fue la última vez?</string>
+    <string name="starting_point_expiry">¿Cuándo vence?</string>
+    <string name="starting_point_meter_then">%1$s en ese momento</string>
+    <string name="starting_point_current_meter">%1$s actual</string>
+    <string name="starting_point_current_meter_hint">Con este dato y los registros se estima cuándo toca por km.</string>
+    <string name="starting_point_initial_entry">Registro inicial</string>
+    <string name="starting_point_no_repeat">No se repite</string>
+    <string name="starting_point_expiry_hint">Se te avisará %1$d días antes.</string>
+    <string name="action_clear_date">Quitar fecha</string>
+    <string name="error_meter_needs_date">Indica cuándo fue</string>
+    <string name="template_not_found">Esta plantilla no existe.</string>
+
+    <!-- Template names (SPEC 13). They are data: everything they create can be edited. -->
+    <string name="template_shower_filter">Filtro de ducha</string>
+    <string name="template_water_heater">Calefont o caldera</string>
+    <string name="template_extinguisher">Extintor</string>
+    <string name="template_air_conditioner">Aire acondicionado</string>
+    <string name="template_car">Auto</string>
+    <string name="template_dentist">Dentista</string>
+    <string name="template_doctor">Médico general</string>
+    <string name="template_eye_doctor">Oftalmólogo</string>
+    <string name="template_pet">Mascota</string>
+    <string name="template_document">Documento con vencimiento</string>
+    <string name="template_task_filter_change">Cambio de filtro</string>
+    <string name="template_task_maintenance">Mantención</string>
+    <string name="template_task_extinguisher_check">Revisión y recarga</string>
+    <string name="template_task_filter_cleaning">Limpieza de filtros</string>
+    <string name="template_task_technical_maintenance">Mantención técnica</string>
+    <string name="template_task_oil_change">Cambio de aceite y filtro</string>
+    <string name="template_task_vehicle_inspection">Revisión técnica</string>
+    <string name="template_task_circulation_permit">Permiso de circulación y SOAP</string>
+    <string name="template_task_tire_rotation">Rotación de neumáticos</string>
+    <string name="template_task_checkup">Control</string>
+    <string name="template_task_preventive_checkup">Chequeo preventivo</string>
+    <string name="template_task_consultation">Consulta</string>
+    <string name="template_task_eye_exam">Control de la vista</string>
+    <string name="template_task_annual_vaccine">Vacuna anual</string>
+    <string name="template_task_deworming">Antiparasitario</string>
+    <string name="template_task_vet_checkup">Control veterinario</string>
+    <string name="template_task_renewal">Renovación</string>
+
+    <!-- Items list (RF-04) -->
+    <string name="items_search_hint">Buscar elementos</string>
+    <string name="items_show_archived">Mostrar archivados</string>
+    <string name="items_new">Nuevo elemento</string>
+    <string name="items_add">Agregar elemento</string>
+    <string name="items_empty_title">Todavía no tienes elementos</string>
+    <string name="items_empty_body">Agrega lo que quieres seguir: el auto, el filtro de la ducha, el dentista…</string>
+    <string name="items_no_results">Nada coincide con «%1$s».</string>
+    <string name="items_none_in_view">No hay elementos en esta vista.</string>
+    <string name="item_no_entries">Sin registros</string>
+    <string name="item_archived_label">Archivado</string>
+
+    <!-- Item detail -->
+    <string name="item_not_found">Este elemento ya no existe.</string>
+    <string name="item_new_task">Nueva actividad</string>
+    <string name="item_new_reminder">Nuevo recordatorio</string>
+    <string name="item_manual_reminders">Recordatorios</string>
+    <string name="task_no_entries_repeating">Sin registros: anota la última vez</string>
+    <string name="task_reminders_off">Recordatorios apagados</string>
+    <string name="task_next_due">Próximo: %1$s</string>
+    <string name="item_archive">Archivar</string>
+    <string name="item_unarchive">Desarchivar</string>
+    <string name="item_archived_banner">Elemento archivado: no aparece en la lista y sus recordatorios no avisan.</string>
+    <string name="item_repeating_tasks">Actividades</string>
+    <plurals name="item_other_tasks">
+        <item quantity="one">Otras actividades (%d)</item>
+        <item quantity="many">Otras actividades (%d)</item>
+        <item quantity="other">Otras actividades (%d)</item>
+    </plurals>
+    <string name="item_tasks_empty">Sin actividades todavía. Se crean al registrar o desde el menú.</string>
+    <string name="item_history">Historial</string>
+    <string name="item_history_empty">Todavía no hay registros. Toca Registrar para anotar el primero.</string>
+    <string name="task_no_entries">Sin registros</string>
+    <string name="task_last_entry">Última vez: %1$s</string>
+    <string name="item_delete_title">¿Eliminar «%1$s»?</string>
+    <string name="item_delete_no_entries">No tiene registros.</string>
+    <plurals name="item_delete_entries">
+        <item quantity="one">Se borrará %d registro.</item>
+        <item quantity="many">Se borrarán %d registros.</item>
+        <item quantity="other">Se borrarán %d registros.</item>
+    </plurals>
+    <plurals name="item_delete_attachments">
+        <item quantity="one">También %d adjunto.</item>
+        <item quantity="many">También %d adjuntos.</item>
+        <item quantity="other">También %d adjuntos.</item>
+    </plurals>
+
+    <!-- Item form (RF-01) -->
+    <string name="item_form_new_title">Nuevo elemento</string>
+    <string name="item_form_edit_title">Editar elemento</string>
+    <string name="item_form_name">Nombre</string>
+    <string name="item_form_name_hint">Por ejemplo: Filtro de ducha</string>
+    <string name="item_form_category">Categoría</string>
+    <string name="item_form_emoji">Emoji</string>
+    <string name="item_form_emoji_hint">Si lo dejas vacío se usa %1$s</string>
+    <string name="item_form_notes">Notas</string>
+    <string name="error_name_required">Escribe un nombre</string>
+    <string name="error_name_too_long">Máximo %1$d caracteres</string>
+    <string name="error_category_required">Elige una categoría</string>
+    <string name="error_emoji_too_long">Usa un solo emoji</string>
+
+    <!-- Task form (RF-05, RF-06) -->
+    <string name="task_form_new_title">Nueva actividad</string>
+    <string name="task_form_edit_title">Editar actividad</string>
+    <string name="task_form_name">Nombre de la actividad</string>
+    <string name="task_form_name_hint">Por ejemplo: Cambio de filtro</string>
+    <string name="error_task_duplicate">Ya existe una actividad con ese nombre</string>
+    <string name="task_delete_title">¿Eliminar «%1$s»?</string>
+    <string name="task_delete_body">No tiene registros. Esta acción no se puede deshacer.</string>
+    <plurals name="task_merge_body">
+        <item quantity="one">Tiene %d registro. Para eliminarla, elige con qué actividad combinarla: su registro y sus recordatorios pasan a esa.</item>
+        <item quantity="many">Tiene %d registros. Para eliminarla, elige con qué actividad combinarla: sus registros y recordatorios pasan a esa.</item>
+        <item quantity="other">Tiene %d registros. Para eliminarla, elige con qué actividad combinarla: sus registros y recordatorios pasan a esa.</item>
+    </plurals>
+    <plurals name="task_cannot_delete">
+        <item quantity="one">Tiene %d registro y no hay otra actividad con la cual combinarla.</item>
+        <item quantity="many">Tiene %d registros y no hay otra actividad con la cual combinarla.</item>
+        <item quantity="other">Tiene %d registros y no hay otra actividad con la cual combinarla.</item>
+    </plurals>
+    <string name="task_merge_confirm">Combinar y eliminar</string>
+    <string name="task_form_repetition">Repetición</string>
+    <string name="task_form_repeat_by_time">Se repite por tiempo</string>
+    <string name="task_form_repeat_by_meter">Se repite por %1$s</string>
+    <string name="task_form_no_repetition">Sin repetición: no genera recordatorios automáticos.</string>
+    <string name="task_form_whichever_first">Se avisa por lo que ocurra primero.</string>
+    <string name="task_form_remind_me">Recordarme</string>
+    <string name="task_form_remind_me_hint">Calcula la próxima fecha cada vez que registras.</string>
+
+    <!-- Meter (RF-01, RF-16 to RF-18) -->
+    <string name="meter_label_km">Kilometraje</string>
+    <string name="meter_label_hours">Horas de uso</string>
+    <string name="meter_label_other">Contador</string>
+    <string name="meter_update_km">Actualizar km</string>
+    <string name="meter_update_hours">Actualizar horas</string>
+    <string name="meter_update_other">Actualizar contador</string>
+    <string name="meter_usage">~%1$s %2$s/día</string>
+    <string name="meter_updated">actualizado %1$s</string>
+    <string name="meter_no_readings">Sin lecturas todavía</string>
+    <string name="meter_left">faltan %1$s</string>
+    <string name="meter_left_approx">faltan ~%1$s</string>
+    <string name="meter_estimated">~%1$s estimados</string>
+    <string name="meter_estimated_fem">~%1$s estimadas</string>
+    <string name="meter_recorded">%1$s registrados</string>
+    <string name="meter_recorded_fem">%1$s registradas</string>
+    <string name="meter_stale_km">Actualiza el kilometraje: la última lectura es de %1$s</string>
+    <string name="meter_stale_hours">Actualiza las horas de uso: la última lectura es de %1$s</string>
+    <string name="meter_stale_other">Actualiza el contador: la última lectura es de %1$s</string>
+    <string name="meter_first_reading_km">Anota el kilometraje actual para estimar la fecha</string>
+    <string name="meter_first_reading_hours">Anota las horas de uso actuales para estimar la fecha</string>
+    <string name="meter_first_reading_other">Anota el valor actual del contador para estimar la fecha</string>
+    <string name="meter_readings">Lecturas</string>
+    <string name="meter_reading_manual">Actualizado a mano</string>
+    <string name="meter_reading_delete">Eliminar lectura</string>
+    <string name="meter_reading_delete_title">¿Eliminar la lectura de %1$s del %2$s?</string>
+    <string name="meter_last_reading">Última lectura: %1$s el %2$s</string>
+    <string name="meter_lower_warning">Es menor que la lectura del %1$s (%2$s)</string>
+    <string name="meter_lower_question">Es menor que la lectura del %1$s (%2$s). ¿Guardar igual?</string>
+    <string name="action_fix">Corregir</string>
+    <string name="action_save_anyway">Guardar igual</string>
+    <string name="error_value_required">Escribe el valor</string>
+    <string name="error_meter_negative">El valor no puede ser negativo</string>
+    <string name="item_form_meter">Contador</string>
+    <string name="item_form_has_meter">Lleva contador</string>
+    <string name="item_form_has_meter_hint">Para mantenciones por kilometraje u horas de uso</string>
+    <string name="item_form_meter_km">Kilómetros</string>
+    <string name="item_form_meter_hours">Horas</string>
+    <string name="item_form_meter_other">Otra unidad</string>
+    <string name="item_form_meter_unit">Unidad</string>
+    <string name="item_form_meter_unit_hint">Por ejemplo: ciclos</string>
+    <string name="item_form_meter_locked">La unidad no se puede cambiar porque ya hay lecturas.</string>
+    <string name="error_meter_unit_required">Escribe la unidad</string>
+    <string name="error_meter_in_use">Hay actividades que se repiten por este contador: quita esa repetición antes de quitarlo.</string>
+    <string name="entry_repeat_meter">O cada (opcional)</string>
+
+    <!-- Manual reminder (RF-12) -->
+    <string name="reminder_form_new_title">Nuevo recordatorio</string>
+    <string name="reminder_form_edit_title">Editar recordatorio</string>
+    <string name="reminder_field_title">Título</string>
+    <string name="reminder_field_title_hint">Por ejemplo: Hora al dentista</string>
+    <string name="reminder_field_task">Actividad (opcional)</string>
+    <string name="reminder_no_task">Ninguna</string>
+    <string name="reminder_field_date">Fecha</string>
+    <string name="reminder_field_note">Nota</string>
+    <string name="reminder_delete_title">¿Eliminar este recordatorio?</string>
+    <string name="error_title_required">Escribe un título</string>
+    <string name="error_date_required">Elige una fecha</string>
+
+    <!-- Entry form (RF-07, RF-08) -->
+    <string name="entry_form_new_title">Registrar</string>
+    <string name="entry_form_edit_title">Editar registro</string>
+    <string name="entry_field_task">Actividad</string>
+    <string name="entry_field_date">Fecha</string>
+    <string name="entry_field_description">Detalle</string>
+    <string name="entry_field_outcome">Resultado</string>
+    <string name="entry_field_place">Lugar o profesional</string>
+    <string name="entry_field_cost">Costo</string>
+    <string name="entry_form_task_hint">¿Qué hiciste?</string>
+    <string name="entry_form_creates_task">Se creará la actividad «%1$s»</string>
+    <string name="entry_form_description_hint">¿Qué se hizo o de qué se trató?</string>
+    <string name="entry_form_same_as_last">Igual que la última vez</string>
+    <string name="entry_next_reminder">Próximo recordatorio</string>
+    <string name="entry_next_reminder_date">Se recordará el %1$s</string>
+    <string name="entry_next_reminder_meter">Se recordará a los %1$s</string>
+    <string name="entry_next_reminder_date_or_meter">Se recordará el %1$s o a los %2$s, lo que ocurra primero</string>
+    <string name="entry_next_reminder_unknown">%1$s, sin fecha estimada todavía</string>
+    <string name="entry_next_reminder_off">%1$s, con «Recordarme» apagado</string>
+    <string name="entry_change_repetition">Cambiar repetición</string>
+    <string name="entry_next_none">Sin recordatorio</string>
+    <string name="entry_next_repeat">Repetir cada…</string>
+    <string name="entry_next_once">Recordar una vez el…</string>
+    <string name="entry_once_date">Fecha del recordatorio</string>
+    <string name="entry_complete_reminders">Marcar como hechos</string>
+    <string name="error_task_required">Escribe o elige una actividad</string>
+    <string name="error_future_date">La fecha no puede ser futura</string>
+    <string name="error_cost_range">Monto no válido</string>
+
+    <!-- Attachments (RF-19, RF-20, SPEC 10) -->
+    <string name="entry_field_attachments">Adjuntos</string>
+    <string name="attachment_camera">Cámara</string>
+    <string name="attachment_gallery">Galería</string>
+    <string name="attachment_pdf">PDF</string>
+    <string name="attachment_remove">Quitar «%1$s»</string>
+    <string name="attachment_processing">Procesando adjunto</string>
+    <string name="attachment_limit">Máximo 10 adjuntos por registro</string>
+    <plurals name="attachment_limit_skipped">
+        <item quantity="one">Se agregó %d: máximo 10 adjuntos por registro</item>
+        <item quantity="many">Se agregaron %d: máximo 10 adjuntos por registro</item>
+        <item quantity="other">Se agregaron %d: máximo 10 adjuntos por registro</item>
+    </plurals>
+    <string name="attachment_too_large">«%1$s» pesa más de 20 MB</string>
+    <string name="attachment_unreadable">No se pudo leer «%1$s»</string>
+    <string name="attachment_no_camera">No hay una app de cámara en el teléfono</string>
+    <string name="attachment_no_pdf_app">No hay una app para abrir PDF</string>
+    <string name="attachment_unavailable">Adjunto no disponible: importa tu último respaldo</string>
+    <string name="attachment_camera_name">Foto del %1$s.jpg</string>
+    <string name="attachment_default_photo_name">Foto.jpg</string>
+    <string name="attachment_default_pdf_name">Documento.pdf</string>
+    <string name="attachment_share_title">Compartir adjunto</string>
+    <string name="attachment_open_photo">Ver «%1$s»</string>
+    <string name="attachment_share">Compartir «%1$s»</string>
+    <string name="photo_viewer_position">%1$d de %2$d</string>
+    <string name="format_size_kb">%1$s KB</string>
+    <string name="format_size_mb">%1$s MB</string>
+
+    <!-- Entry detail (RF-11) -->
+    <string name="entry_not_found">Este registro ya no existe.</string>
+    <string name="entry_delete_title">¿Eliminar este registro?</string>
+    <string name="entry_share_title">Compartir registro</string>
+    <string name="share_entry_heading">%1$s %2$s: %3$s</string>
+
+    <!-- Seed categories (SPEC §6). They are data: the user can rename them later. -->
+    <string name="seed_category_home">Hogar</string>
+    <string name="seed_category_vehicles">Vehículos</string>
+    <string name="seed_category_health">Salud</string>
+    <string name="seed_category_pets">Mascotas</string>
+    <string name="seed_category_documents">Documentos y trámites</string>
+    <string name="seed_category_technology">Tecnología</string>
+    <string name="seed_category_other">Otros</string>
+</resources>

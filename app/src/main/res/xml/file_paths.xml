@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    What FileProvider may hand to other apps, always with a temporary permission (SPEC §10, §12):
+    saved attachments, to open or share them, and the camera's target photo.
+-->
+<paths>
+    <files-path
+        name="attachments"
+        path="attachments/" />
+    <cache-path
+        name="camera"
+        path="camera/" />
+</paths>

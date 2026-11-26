@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    A logbook: spine, written lines, a check mark (done) and a bookmark (what comes next).
+    Everything sits inside the 66 dp safe zone (21 to 87) of the 108 dp canvas.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M38,28h32a4,4 0,0 1,4 4v44a4,4 0,0 1,-4 4h-32a4,4 0,0 1,-4 -4v-44a4,4 0,0 1,4 -4z" />
+    <path
+        android:fillColor="#FFB2DFD8"
+        android:pathData="M38,28h4v52h-4a4,4 0,0 1,-4 -4v-44a4,4 0,0 1,4 -4z" />
+    <path
+        android:fillColor="#FF006A60"
+        android:pathData="M47,46h20v3h-20z M47,53h20v3h-20z M47,60h11v3h-11z" />
+    <path
+        android:fillColor="#FF006A60"
+        android:pathData="M56,72l3,-3l3,3l6,-6l3,3l-9,9z" />
+    <path
+        android:fillColor="#FFFFB74D"
+        android:pathData="M62,28h8v14l-4,-3l-4,3z" />
+</vector>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon (Android 13+): the logbook in one color, with spine, lines, check and bookmark cut out. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M38,28h32a4,4 0,0 1,4 4v44a4,4 0,0 1,-4 4h-32a4,4 0,0 1,-4 -4v-44a4,4 0,0 1,4 -4z M42,28h1.5v52h-1.5z M47,46h20v3h-20z M47,53h20v3h-20z M47,60h11v3h-11z M56,72l3,-3l3,3l6,-6l3,3l-9,9z M62,28h8v14l-4,-3l-4,3z" />
+</vector>
