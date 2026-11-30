@@ -1,6 +1,7 @@
 package cl.francisco.bitacora.domain.usecase
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import cl.francisco.bitacora.core.templates.CategoryCatalog
 import cl.francisco.bitacora.core.templates.TemplateCatalog
 import cl.francisco.bitacora.domain.model.IntervalUnit
 import cl.francisco.bitacora.domain.model.ItemTemplate
@@ -29,7 +30,7 @@ class TemplateUseCasesTest {
     @Before
     fun setUp() {
         app = TestApp()
-        catalog = TemplateCatalog(app.context)
+        catalog = TemplateCatalog(app.context, CategoryCatalog(app.context))
     }
 
     @After
@@ -53,24 +54,33 @@ class TemplateUseCasesTest {
 
     @Test
     fun `the catalog has the templates of SPEC 13`() = runTest {
-        val names = catalog.templates.map { it.name }
-        assertEquals(
-            listOf(
-                "Filtro de ducha", "Calefont o caldera", "Extintor", "Aire acondicionado", "Auto",
-                "Dentista", "Médico general", "Oftalmólogo", "Mascota", "Documento con vencimiento",
-            ),
-            names,
-        )
+        val templates = catalog.templates
+        assertEquals(43, templates.size)
+        assertEquals(templates.size, templates.map { it.id }.toSet().size)
+        assertEquals(templates.size, templates.map { it.name }.toSet().size)
+        // In category order, and every suggested category but "Otros" has templates.
+        val suggested = CategoryCatalog(app.context).suggestions.map { it.name }
+        assertEquals(suggested - "Otros", templates.map { it.categoryName }.distinct())
+
         val car = template(TemplateCatalog.CAR)
         assertEquals("km", car.meterUnit)
         assertEquals("Vehículos", car.categoryName)
         assertEquals(
-            listOf("Cambio de aceite y filtro", "Revisión técnica", "Permiso de circulación y SOAP", "Rotación de neumáticos"),
+            listOf("Cambio de aceite y filtro", "Revisión técnica", "Permiso de circulación y SOAP", "Rotación de neumáticos", "Alineación y balanceo"),
             car.tasks.map { it.name },
         )
         assertEquals(Recurrence(TimeInterval(6, IntervalUnit.MONTHS), 10_000), car.tasks[0].recurrence)
         assertEquals(Recurrence(meter = 10_000), car.tasks[3].recurrence)
-        assertEquals(listOf(14, 30, 30, 7), car.tasks.map { it.advanceDays })
+        assertEquals(listOf(14, 30, 30, 7, 7), car.tasks.map { it.advanceDays })
+
+        val shoes = template("running_shoes")
+        assertEquals("km", shoes.meterUnit)
+        assertEquals(Recurrence(meter = 700), shoes.tasks.single().recurrence)
+        assertEquals(Recurrence(TimeInterval(6, IntervalUnit.WEEKS)), template("haircut").tasks.single().recurrence)
+        assertEquals(
+            listOf("Documento con vencimiento", "Cédula de identidad", "Pasaporte", "Licencia de conducir"),
+            templates.filter { it.question == StartingQuestion.EXPIRY }.map { it.name },
+        )
 
         val doctor = catalog.templates.first { it.name == "Médico general" }
         // "Consulta" does not repeat: it is created but not asked about.
@@ -80,6 +90,36 @@ class TemplateUseCasesTest {
         assertEquals(60, document.tasks.single().advanceDays)
         // Every seeded category a template uses exists.
         catalog.templates.forEach { t -> assertTrue(t.categoryName, app.categories.findByName(t.categoryName) != null) }
+    }
+
+    @Test
+    fun `a template whose category is missing creates it last, and only once`() = runTest {
+        app.categories.delete(app.categoryId("Jardín y plantas"))
+        val lawn = template("lawn")
+        val created = app.createFromTemplate(
+            StartingPointDraft(lawn, "Pasto", categoryId = null, newCategory = lawn.category, initialEntryDetail = catalog.initialEntryDetail),
+        ) as CreateFromTemplateResult.Created
+        val garden = requireNotNull(app.categories.findByName("jardin y plantas"))
+        assertEquals("🌱", garden.emoji)
+        assertEquals(app.categories.getAll().maxOf { it.sortOrder }, garden.sortOrder)
+        assertEquals(garden.id, requireNotNull(app.items.get(created.itemId)).categoryId)
+
+        // It exists now: a second template uses it instead of a duplicate.
+        val trees = template("trees")
+        val again = app.createFromTemplate(
+            StartingPointDraft(trees, "Árboles", categoryId = null, newCategory = trees.category, initialEntryDetail = catalog.initialEntryDetail),
+        ) as CreateFromTemplateResult.Created
+        assertEquals(garden.id, requireNotNull(app.items.get(again.itemId)).categoryId)
+        assertEquals(11, app.categories.getAll().size)
+    }
+
+    @Test
+    fun `without a category nor a new one nothing is created`() = runTest {
+        val result = app.createFromTemplate(
+            StartingPointDraft(template("lawn"), "Pasto", categoryId = null, initialEntryDetail = catalog.initialEntryDetail),
+        )
+        assertEquals(CreateFromTemplateResult.Invalid(setOf(StartingPointError.CATEGORY_REQUIRED)), result)
+        assertEquals(0, app.count("items"))
     }
 
     @Test
@@ -103,7 +143,7 @@ class TemplateUseCasesTest {
         assertEquals("🚗", item.emoji)
         assertEquals("km", item.meterUnit)
         val tasks = app.tasks.getByItem(item.id).associateBy { it.name }
-        assertEquals(4, tasks.size)
+        assertEquals(5, tasks.size)
         assertEquals(14, tasks.getValue("Cambio de aceite y filtro").advanceDays)
 
         val oil = tasks.getValue("Cambio de aceite y filtro")

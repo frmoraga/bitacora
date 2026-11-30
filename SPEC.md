@@ -305,7 +305,7 @@ Convenciones:
 | sort\_order | INTEGER |  |
 | created\_at, updated\_at | Instant |  |
 
-Semilla al crear la base (`RoomDatabase.Callback.onCreate`): Hogar, Vehículos, Salud (sensible), Mascotas, Documentos y trámites, Tecnología y Otros, cada una con su emoji.
+Semilla al crear la base (`RoomDatabase.Callback.onCreate`): las categorías sugeridas de la sección 13, en su orden y con su emoji. Las que falten después (borradas, renombradas o de una versión anterior de la app) aparecen como sugeridas en Categorías.
 
 ### items
 
@@ -574,9 +574,9 @@ Ajustes (avisos, privacidad, categorías y respaldo) no aparece en el mapa: se a
 
 ### Elementos
 
-- Buscador, chips de categoría y opción "Mostrar archivados".
+- Buscador, chips de las categorías que tienen elementos a la vista (más la elegida) y opción "Mostrar archivados".
 - Lista agrupada por categoría: emoji, nombre, última actividad con su antigüedad y chip del próximo vencimiento.
-- Botón flotante "Nuevo elemento": en blanco o desde plantilla.
+- Botón flotante "Nuevo elemento": en blanco o desde plantilla. La lista de plantillas tiene buscador.
 
 ### Detalle de elemento
 
@@ -589,16 +589,22 @@ Ajustes (avisos, privacidad, categorías y respaldo) no aparece en el mapa: se a
 
 ### Formularios
 
-- **Elemento**: campos de RF-01. "Desde plantilla" lleva a la lista de plantillas y luego a Punto de partida (RF-02).
+- **Elemento**: campos de RF-01. "Desde plantilla" lleva a la lista de plantillas y luego a Punto de partida (RF-02). Bajo el emoji, una fila de emojis sugeridos para elegir con un toque.
 - **Actividad**: campos de RF-05.
 - **Registro**: actividad, fecha, detalle, resultado, lugar, costo, km, adjuntos y próximo recordatorio, en ese orden. Botón Guardar fijo abajo. Salir con cambios sin guardar pide confirmar.
 - **Recordatorio manual**: campos de RF-12.
 
 ### Historial
 
-- Buscador arriba (RF-22), chips de categoría y lista agrupada por mes ("noviembre 2026").
+- Buscador arriba (RF-22), chips de las categorías que tienen registros (más la elegida) y lista agrupada por mes ("noviembre 2026").
 - Fila: fecha, emoji y elemento, actividad, primera línea del detalle o del resultado, y un clip si tiene adjuntos.
 - Tocar una fila abre el detalle de registro y, desde ahí, el visor de fotos o el PDF.
+
+### Categorías
+
+- Se abre desde Ajustes: las categorías en su orden, con cuántos elementos tienen, botones para subir y bajar y "Nueva categoría".
+- Abajo, "Sugeridas": las categorías de la sección 13 que no tienes. Tocar una la agrega al final.
+- El formulario (nombre, emoji y sensible) trae la misma fila de emojis sugeridos que el de elemento.
 
 ### Ajustes
 
@@ -704,30 +710,88 @@ La app no tiene permiso de internet, así que no puede enviar tus datos a ningú
 
 ## 13. Plantillas
 
-Las plantillas evitan partir de cero: crean el elemento con actividades e intervalos típicos, y después todo se puede editar. Viven en código (`TemplateCatalog`), no en la base de datos.
+Las plantillas evitan partir de cero: crean el elemento con actividades e intervalos típicos, y después todo se puede editar. Viven en código (`TemplateCatalog` y `CategoryCatalog`), no en la base de datos. La idea es cubrir la vida doméstica en general, no solo los ejemplos de la sección 2: sobran categorías y plantillas antes que faltar, porque las que no aplican simplemente no se usan.
+
+### Categorías sugeridas
+
+| Categoría | Emoji | Sensible |
+| --- | --- | --- |
+| Hogar | 🏠 | No |
+| Vehículos | 🚗 | No |
+| Salud | 🩺 | Sí |
+| Mascotas | 🐾 | No |
+| Documentos y trámites | 📄 | No |
+| Pagos y suscripciones | 💳 | No |
+| Tecnología | 💻 | No |
+| Jardín y plantas | 🌱 | No |
+| Cuidado personal | 💇 | No |
+| Deporte | 🏃 | No |
+| Otros | 📦 | No |
+
+### Catálogo
 
 | Plantilla | Categoría | Contador | Actividad | Repetición | Aviso anticipado |
 | --- | --- | --- | --- | --- | --- |
-| Filtro de ducha | Hogar | No | Cambio de filtro | 6 meses | 7 días |
-| Calefont o caldera | Hogar | No | Mantención | 12 meses | 14 días |
-| Extintor | Hogar | No | Revisión y recarga | 12 meses | 14 días |
-| Aire acondicionado | Hogar | No | Limpieza de filtros | 3 meses | 7 días |
-| Aire acondicionado | Hogar | No | Mantención técnica | 12 meses | 14 días |
-| Auto | Vehículos | km | Cambio de aceite y filtro | 6 meses o 10.000 km | 14 días |
-| Auto | Vehículos | km | Revisión técnica | 12 meses | 30 días |
-| Auto | Vehículos | km | Permiso de circulación y SOAP | 12 meses | 30 días |
-| Auto | Vehículos | km | Rotación de neumáticos | 10.000 km | 7 días |
-| Dentista | Salud | No | Control | 6 meses | 14 días |
-| Médico general | Salud | No | Chequeo preventivo | 12 meses | 30 días |
-| Médico general | Salud | No | Consulta | No se repite | No aplica |
-| Oftalmólogo | Salud | No | Control de la vista | 12 meses | 30 días |
-| Mascota | Mascotas | No | Vacuna anual | 12 meses | 14 días |
-| Mascota | Mascotas | No | Antiparasitario | 3 meses | 7 días |
-| Mascota | Mascotas | No | Control veterinario | 12 meses | 14 días |
-| Documento con vencimiento | Documentos y trámites | No | Renovación | No se repite: pregunta la fecha de vencimiento y crea un recordatorio manual | 60 días |
+| 🚿 Filtro de ducha | Hogar | No | Cambio de filtro | 6 meses | 7 días |
+| 🔥 Calefont o caldera | Hogar | No | Mantención | 12 meses | 14 días |
+| 🧯 Extintor | Hogar | No | Revisión y recarga | 12 meses | 14 días |
+| ❄️ Aire acondicionado | Hogar | No | Limpieza de filtros | 3 meses | 7 días |
+| ❄️ Aire acondicionado | Hogar | No | Mantención técnica | 12 meses | 14 días |
+| 💧 Filtro de agua o purificador | Hogar | No | Cambio de cartucho | 6 meses | 7 días |
+| 🚨 Detector de humo | Hogar | No | Cambio de pila | 12 meses | 7 días |
+| 🧺 Lavadora | Hogar | No | Limpieza del filtro | 3 meses | 7 días |
+| 🍳 Campana de cocina | Hogar | No | Limpieza del filtro | 3 meses | 7 días |
+| 🛏️ Colchón | Hogar | No | Dar vuelta el colchón | 6 meses | 7 días |
+| 🐜 Control de plagas | Hogar | No | Fumigación | 12 meses | 14 días |
+| 🌧️ Canaletas | Hogar | No | Limpieza | 12 meses | 30 días |
+| 🧱 Chimenea o estufa a leña | Hogar | No | Limpieza y revisión | 12 meses | 30 días |
+| 🚗 Auto | Vehículos | km | Cambio de aceite y filtro | 6 meses o 10.000 km | 14 días |
+| 🚗 Auto | Vehículos | km | Revisión técnica | 12 meses | 30 días |
+| 🚗 Auto | Vehículos | km | Permiso de circulación y SOAP | 12 meses | 30 días |
+| 🚗 Auto | Vehículos | km | Rotación de neumáticos | 10.000 km | 7 días |
+| 🚗 Auto | Vehículos | km | Alineación y balanceo | 10.000 km | 7 días |
+| 🏍️ Moto | Vehículos | km | Cambio de aceite | 6 meses o 3.000 km | 7 días |
+| 🏍️ Moto | Vehículos | km | Revisión técnica | 12 meses | 30 días |
+| 🏍️ Moto | Vehículos | km | Permiso de circulación y SOAP | 12 meses | 30 días |
+| 🚲 Bicicleta | Vehículos | No | Mantención | 6 meses | 7 días |
+| 🦷 Dentista | Salud | No | Control | 6 meses | 14 días |
+| 🩺 Médico general | Salud | No | Chequeo preventivo | 12 meses | 30 días |
+| 🩺 Médico general | Salud | No | Consulta | No se repite | No aplica |
+| 👓 Oftalmólogo | Salud | No | Control de la vista | 12 meses | 30 días |
+| 🏥 Especialista | Salud | No | Control | 12 meses | 30 días |
+| 🩸 Exámenes de sangre | Salud | No | Toma de exámenes | 12 meses | 14 días |
+| 💉 Vacuna de la influenza | Salud | No | Vacuna anual | 12 meses | 14 días |
+| 👁️ Lentes de contacto | Salud | No | Cambio de lentes | 1 mes | 3 días |
+| 👁️ Lentes de contacto | Salud | No | Cambio del estuche | 3 meses | 7 días |
+| 💊 Medicamento con receta | Salud | No | Renovar la receta | 3 meses | 7 días |
+| 🐾 Mascota | Mascotas | No | Vacuna anual | 12 meses | 14 días |
+| 🐾 Mascota | Mascotas | No | Antiparasitario | 3 meses | 7 días |
+| 🐾 Mascota | Mascotas | No | Control veterinario | 12 meses | 14 días |
+| 🐩 Peluquería de mascota | Mascotas | No | Baño y corte | 2 meses | 7 días |
+| 📄 Documento con vencimiento | Documentos y trámites | No | Renovación | No se repite: pregunta la fecha de vencimiento y crea un recordatorio manual | 60 días |
+| 🆔 Cédula de identidad | Documentos y trámites | No | Renovación | Igual que "Documento con vencimiento" | 60 días |
+| 🛂 Pasaporte | Documentos y trámites | No | Renovación | Igual que "Documento con vencimiento" | 60 días |
+| 🚦 Licencia de conducir | Documentos y trámites | No | Renovación | Igual que "Documento con vencimiento" | 60 días |
+| 🧾 Declaración de renta | Documentos y trámites | No | Declaración anual | 12 meses | 30 días |
+| 🛡️ Seguro | Pagos y suscripciones | No | Renovación | 12 meses | 30 días |
+| 🔁 Suscripción anual | Pagos y suscripciones | No | Renovación | 12 meses | 14 días |
+| 💻 Computador | Tecnología | No | Respaldo | 1 mes | 3 días |
+| 💻 Computador | Tecnología | No | Limpieza interna | 12 meses | 14 días |
+| 🔑 Contraseñas | Tecnología | No | Revisión de contraseñas | 12 meses | 14 días |
+| 🌿 Plantas de interior | Jardín y plantas | No | Fertilizar | 1 mes | 3 días |
+| 🌿 Plantas de interior | Jardín y plantas | No | Trasplante | 12 meses | 14 días |
+| 🌱 Pasto | Jardín y plantas | No | Fertilizar | 3 meses | 7 días |
+| 🌳 Árboles y arbustos | Jardín y plantas | No | Poda | 12 meses | 30 días |
+| 💦 Riego automático | Jardín y plantas | No | Revisión | 12 meses | 14 días |
+| 🚜 Cortadora de pasto | Jardín y plantas | No | Mantención | 12 meses | 14 días |
+| 💇 Corte de pelo | Cuidado personal | No | Corte | 6 semanas | 3 días |
+| 🦷 Cepillo de dientes | Cuidado personal | No | Cambio de cepillo | 3 meses | 3 días |
+| 👟 Zapatillas de running | Deporte | km | Cambio de zapatillas | 700 km | 7 días |
+| 🏋️ Gimnasio o club | Deporte | No | Renovación de la membresía | 12 meses | 14 días |
 
 - Los intervalos son sugerencias genéricas. Ajústalos a la pauta de tu auto, a lo que diga tu dentista o a lo que indique el fabricante.
-- Cada plantilla define su emoji y su pregunta de partida: "¿Cuándo fue la última vez?" por defecto, o "¿Cuándo vence?" en los documentos.
+- Cada plantilla define su emoji y su pregunta de partida: "¿Cuándo fue la última vez?" por defecto, o "¿Cuándo vence?" en los documentos de identidad.
+- Si no tienes la categoría de una plantilla, Punto de partida ofrece crearla.
 - Siempre existe la opción "Elemento en blanco".
 
 ## 14. Pruebas y calidad
@@ -796,7 +860,7 @@ Casos de `NoticePlanner` con vencimiento el 10-12-2026, aviso anticipado de 7 d�
 
 ## 15. Plan por fases
 
-Once fases cortas, de la 0 a la 10. Cada una deja la app compilando, con tests en verde y algo que puedes probar en el teléfono; no se pasa a la siguiente sin tu OK.
+Doce fases cortas, de la 0 a la 11. Cada una deja la app compilando, con tests en verde y algo que puedes probar en el teléfono; no se pasa a la siguiente sin tu OK.
 
 - **Fase 0. Base del proyecto.** Version catalog, Hilt, Room vacía, Navigation, tema Material 3, `TimeProvider`, estructura de paquetes, `CLAUDE.md`, manifest sin internet, `MainActivity` como `FragmentActivity` y edge-to-edge.
   - Terminado: la app abre con las tres pestañas vacías, y build y lint están en verde.
@@ -820,6 +884,8 @@ Once fases cortas, de la 0 a la 10. Cada una deja la app compilando, con tests e
   - Terminado: checklist manual completo.
 - **Fase 10. Widget.** Widget de Próximos con Glance, botón en Ajustes para agregarlo, reglas de privacidad y actualización diaria.
   - Terminado: el widget muestra los mismos 3 vencimientos que Próximos y oculta los de Salud.
+- **Fase 11. Categorías y plantillas.** Categorías y catálogo de la sección 13, "Sugeridas" en Categorías, crear la categoría de una plantilla desde Punto de partida, emojis sugeridos, buscador de plantillas y chips solo con las categorías en uso.
+  - Terminado: "Jardín y plantas" se agrega desde Sugeridas en una app ya instalada, y la plantilla "Pasto" crea su categoría si no existe.
 
 Para instalar el build release necesitas una keystore propia, guardada fuera del repositorio. Para uso personal basta con el build debug.
 
@@ -896,7 +962,7 @@ Vacíos de la spec resueltos al implementar, con sentido común (20-11-2026). Ma
 | Imágenes que no se pueden leer | PNG con transparencia queda con fondo blanco. HEIC requiere Android 9; antes dice "No se pudo leer «…»" |
 | FileProvider | Solo expone `files/attachments/` (abrir y compartir) y `cache/camera/` (foto de la cámara), siempre con permiso temporal |
 | Cuándo se crea el elemento de una plantilla (RF-02) | Al tocar "Guardar" en Punto de partida, todo en una transacción: elemento, actividades, registros y recordatorios. Cerrar sin guardar no deja un elemento a medias |
-| Nombre y categoría en Punto de partida | Editables, con el nombre de la plantilla y su categoría preseleccionados ("Documento con vencimiento" se puede llamar "Pasaporte"). Si la categoría se renombró o eliminó, la eliges tú |
+| Nombre y categoría en Punto de partida | Editables, con el nombre de la plantilla y su categoría preseleccionados ("Documento con vencimiento" se puede llamar "Pasaporte"). Si no hay una categoría con el nombre de la de la plantilla, se ofrece crearla (fase 11) |
 | Kilometraje en Punto de partida | Cada actividad que se repite por km pregunta además "Kilometraje en ese momento", que necesita su fecha. Se suma un "Kilometraje actual" opcional: queda como lectura de hoy y con él se puede proyectar desde el primer día |
 | Actividades que no se repiten en una plantilla | Se crean pero no se preguntan (Consulta del médico general); su aviso anticipado es el de Ajustes |
 | Plantilla de documento | La respuesta a "¿Cuándo vence?" crea un recordatorio manual con el nombre de la actividad ("Renovación"), 60 días de aviso anticipado y ligado a esa actividad |
@@ -932,6 +998,12 @@ Vacíos de la spec resueltos al implementar, con sentido común (20-11-2026). Ma
 | Widget: launcher que no permite agregarlo desde la app | El botón de Ajustes muestra un mensaje: mantener presionado un espacio libre del inicio y buscarlo en Widgets |
 | Widget: tamaño | Mínimo 4 × 2 celdas (250 × 110 dp), también al redimensionar; si queda bajo, la lista se desplaza |
 | Versión de Glance | 1.2.0 (`glance-appwidget` y `glance-material3`), la última estable |
+| Categorías sugeridas (fase 11) | Se comparan por nombre sin tildes ni mayúsculas. Si renombras o borras una, vuelve a aparecer en "Sugeridas", pero nunca se crea sola. "Pagos y suscripciones" no es sensible por defecto; se puede marcar |
+| Categoría de una plantilla que no tienes | Punto de partida muestra un chip extra, "🌱 Jardín y plantas (nueva)", ya elegido. La categoría se crea al guardar, al final del orden y en la misma transacción que el elemento. Si al guardar ya existe una con ese nombre, se usa esa |
+| Chips de categoría (Elementos e Historial) | En Elementos, las categorías con elementos a la vista según "Mostrar archivados"; en Historial, las que tienen registros en la búsqueda actual. La elegida se ve siempre, aunque quede vacía |
+| Emojis sugeridos | Una fila desplazable bajo el campo de emoji, en el formulario de elemento y en el de categoría. Tocar uno lo pone en el campo, que sigue aceptando cualquier emoji. Son emojis antiguos, para que se vean también en Android 8 |
+| Buscador de plantillas | Busca sin tildes en el nombre de la plantilla, su categoría y sus actividades. "Elemento en blanco" queda siempre arriba |
+| Seguro, suscripción y gimnasio | Preguntan "¿Cuándo fue la última vez?" (la última renovación) y se repiten cada año. Los documentos de identidad preguntan "¿Cuándo vence?", porque su plazo cambia de una renovación a otra |
 
 ### Ideas para después
 

@@ -51,6 +51,12 @@ class ObserveItemList @Inject constructor(
     }
 
     companion object {
+        /** The filter chips: categories with items in view, plus the chosen one (SPEC §16). */
+        fun chipCategories(data: ItemListData, showArchived: Boolean, selected: Long?): List<Category> {
+            val used = data.items.filter { showArchived || !it.archived }.mapTo(HashSet()) { it.categoryId }
+            return data.categories.filter { it.id in used || it.id == selected }
+        }
+
         /**
          * Sections in category order, items by name. [query] matches the item name ignoring case
          * and accents; [categoryId] null means every category.

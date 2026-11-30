@@ -27,8 +27,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.francisco.bitacora.R
 import cl.francisco.bitacora.core.ui.components.EmojiAvatar
+import cl.francisco.bitacora.core.ui.components.SearchField
 import cl.francisco.bitacora.core.ui.components.SectionHeader
 import cl.francisco.bitacora.core.ui.theme.BitacoraTheme
+import cl.francisco.bitacora.domain.model.CategorySuggestion
 import cl.francisco.bitacora.domain.model.ItemTemplate
 import cl.francisco.bitacora.domain.model.TemplateTask
 
@@ -45,10 +47,11 @@ fun TemplatePickerRoute(
         onBack = onBack,
         onBlank = { onBlank(state.categoryId) },
         onTemplate = onTemplate,
+        onQueryChange = viewModel::onQueryChange,
     )
 }
 
-/** "Elemento en blanco" first, then the templates by category (SPEC §13). */
+/** A search, "Elemento en blanco" and then the templates by category (SPEC §13). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TemplatePickerScreen(
@@ -57,6 +60,7 @@ fun TemplatePickerScreen(
     onBlank: () -> Unit,
     onTemplate: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onQueryChange: (String) -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -72,6 +76,9 @@ fun TemplatePickerScreen(
         },
     ) { innerPadding ->
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = innerPadding) {
+            item(key = "search") {
+                SearchField(query = state.query, onQueryChange = onQueryChange, placeholder = stringResource(R.string.template_search_hint))
+            }
             item(key = "blank") {
                 ListItem(
                     onClick = onBlank,
@@ -82,11 +89,19 @@ fun TemplatePickerScreen(
                 }
                 HorizontalDivider()
             }
+            if (state.groups.isEmpty() && state.query.isNotBlank()) {
+                item(key = "no-results") {
+                    Text(
+                        text = stringResource(R.string.template_no_results, state.query.trim()),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+            }
             state.groups.forEach { group ->
                 item(key = "group-${group.categoryName}") {
-                    val title = group.categoryEmoji?.let { stringResource(R.string.format_emoji_name, it, group.categoryName) }
-                        ?: group.categoryName
-                    SectionHeader(title)
+                    SectionHeader(stringResource(R.string.format_emoji_name, group.categoryEmoji, group.categoryName))
                 }
                 items(group.templates, key = { it.id }) { template ->
                     TemplateRow(template, onClick = { onTemplate(template.id) })
@@ -120,12 +135,12 @@ private fun TemplateRow(template: ItemTemplate, onClick: () -> Unit) {
 @Preview(showBackground = true, heightDp = 700)
 @Composable
 private fun TemplatePickerScreenPreview() {
-    val shower = ItemTemplate("shower", "Filtro de ducha", "🚿", "Hogar", listOf(TemplateTask("Cambio de filtro")))
+    val shower = ItemTemplate("shower", "Filtro de ducha", "🚿", CategorySuggestion("Hogar", "🏠"), listOf(TemplateTask("Cambio de filtro")))
     val car = ItemTemplate(
         "car",
         "Auto",
         "🚗",
-        "Vehículos",
+        CategorySuggestion("Vehículos", "🚗"),
         listOf(TemplateTask("Cambio de aceite y filtro"), TemplateTask("Revisión técnica"), TemplateTask("Rotación de neumáticos")),
     )
     BitacoraTheme(dynamicColor = false) {

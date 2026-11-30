@@ -72,8 +72,11 @@ class TemplateFlowTest {
         compose.onNodeWithText(text(R.string.tab_items)).performClick()
         compose.waitForText(text(R.string.action_use_template))
         compose.onNodeWithText(text(R.string.action_use_template)).performClick()
+        compose.waitForText(text(R.string.template_blank))
+        // The list is long: the search brings the car up ("auto" also finds "Riego automático").
+        compose.onNode(hasSetTextAction()).performTextInput("auto")
         compose.waitForText(text(R.string.template_car))
-        compose.onNodeWithText(text(R.string.template_car)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.template_car)).performClick()
         compose.waitForText(text(R.string.starting_point_title))
 
         // The first task is the oil change: its date through the picker, typed in input mode.

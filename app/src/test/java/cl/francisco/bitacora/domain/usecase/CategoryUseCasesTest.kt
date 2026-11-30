@@ -33,7 +33,7 @@ class CategoryUseCasesTest {
         val saved = app.saveCategory(CategoryDraft(name = " Jardín ", emoji = "🌱")) as SaveCategoryResult.Saved
         assertTrue(saved.created)
         assertEquals("Jardín", names().last())
-        assertEquals(7, app.categories.get(saved.categoryId)?.sortOrder)
+        assertEquals(11, app.categories.get(saved.categoryId)?.sortOrder)
 
         assertEquals(
             SaveCategoryResult.Invalid(setOf(CategoryError.DUPLICATE_NAME)),
@@ -91,6 +91,6 @@ class CategoryUseCasesTest {
 
         val other = app.categoryId("Otros")
         assertFalse(app.moveCategory(other, up = false))
-        assertEquals((0 until 7).toList(), app.categories.getAll().map { it.sortOrder })
+        assertEquals((0 until 11).toList(), app.categories.getAll().map { it.sortOrder })
     }
 }

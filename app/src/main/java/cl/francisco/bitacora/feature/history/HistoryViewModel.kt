@@ -68,7 +68,7 @@ class HistoryViewModel @Inject constructor(
             query = currentQuery,
             categoryFilter = category,
             itemFilter = activeItem,
-            categories = allCategories,
+            categories = ObserveHistory.chipCategories(entries, allCategories, category),
             items = itemChips,
             months = ObserveHistory.months(entries, category, activeItem),
         )

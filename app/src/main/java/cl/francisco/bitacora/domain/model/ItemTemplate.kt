@@ -24,12 +24,14 @@ data class ItemTemplate(
     val id: String,
     val name: String,
     val emoji: String,
-    /** Name of the seeded category it goes in. */
-    val categoryName: String,
+    /** The suggested category it goes in; created from "Punto de partida" when missing. */
+    val category: CategorySuggestion,
     val tasks: List<TemplateTask>,
     val meterUnit: String? = null,
     val question: StartingQuestion = StartingQuestion.LAST_TIME,
 ) {
+    val categoryName: String get() = category.name
+
     /** The tasks "Punto de partida" asks about: the repeating ones, or all of them for documents. */
     val askedTasks: List<TemplateTask>
         get() = if (question == StartingQuestion.EXPIRY) tasks else tasks.filter { it.recurrence.repeats }

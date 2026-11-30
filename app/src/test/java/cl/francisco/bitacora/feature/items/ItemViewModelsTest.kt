@@ -89,6 +89,25 @@ class ItemViewModelsTest {
     }
 
     @Test
+    fun `the category chips show the categories with items in view, plus the chosen one`() = runTest {
+        app.newItem("Filtro de ducha")
+        val bike = app.newItem("Bicicleta", "Vehículos")
+        app.items.update(bike.copy(archived = true))
+        val vm = itemsViewModel()
+        assertEquals(listOf("Hogar"), vm.uiState.first { !it.loading }.categories.map { it.name })
+
+        vm.onShowArchivedChange(true)
+        assertEquals(listOf("Hogar", "Vehículos"), vm.uiState.first { it.showArchived }.categories.map { it.name })
+        vm.onShowArchivedChange(false)
+        val pets = app.categoryId("Mascotas")
+        vm.onCategoryFilterChange(pets)
+        assertEquals(
+            listOf("Hogar", "Mascotas"),
+            vm.uiState.first { it.categoryFilter == pets && !it.showArchived }.categories.map { it.name },
+        )
+    }
+
+    @Test
     fun `a new item needs a name and a category, then saves`() = runTest {
         val vm = formViewModel(SavedStateHandle(route = ItemFormDestination()))
         vm.uiState.first { !it.loading && it.categories.isNotEmpty() }

@@ -3,6 +3,7 @@ package cl.francisco.bitacora.feature.templates
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.testing.invoke
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import cl.francisco.bitacora.core.templates.CategoryCatalog
 import cl.francisco.bitacora.core.templates.TemplateCatalog
 import cl.francisco.bitacora.domain.usecase.StartingPointError
 import cl.francisco.bitacora.navigation.StartingPointDestination
@@ -36,7 +37,7 @@ class TemplateViewModelsTest {
     @Before
     fun setUp() {
         app = TestApp()
-        catalog = TemplateCatalog(app.context)
+        catalog = TemplateCatalog(app.context, CategoryCatalog(app.context))
     }
 
     @After
@@ -51,10 +52,55 @@ class TemplateViewModelsTest {
     fun `templates come grouped by category with the category emoji`() = runTest {
         val vm = TemplatePickerViewModel(SavedStateHandle(route = TemplatePickerDestination(categoryId = 7)), catalog, app.categories)
         val state = vm.uiState.first { it.groups.isNotEmpty() }
-        assertEquals(listOf("Hogar", "Vehículos", "Salud", "Mascotas", "Documentos y trámites"), state.groups.map { it.categoryName })
+        assertEquals(
+            listOf(
+                "Hogar", "Vehículos", "Salud", "Mascotas", "Documentos y trámites", "Pagos y suscripciones",
+                "Tecnología", "Jardín y plantas", "Cuidado personal", "Deporte",
+            ),
+            state.groups.map { it.categoryName },
+        )
         assertEquals("🚗", state.groups[1].categoryEmoji)
-        assertEquals(listOf("Auto"), state.groups[1].templates.map { it.name })
+        assertEquals(listOf("Auto", "Moto", "Bicicleta"), state.groups[1].templates.map { it.name })
         assertEquals(7L, state.categoryId)
+    }
+
+    @Test
+    fun `the search finds templates by name, category or task, without accents`() = runTest {
+        val vm = TemplatePickerViewModel(SavedStateHandle(route = TemplatePickerDestination()), catalog, app.categories)
+        vm.uiState.first { it.groups.isNotEmpty() }
+
+        vm.onQueryChange("aceite")
+        assertEquals(listOf("Auto", "Moto"), vm.uiState.first { it.query == "aceite" }.groups.flatMap { it.templates }.map { it.name })
+        vm.onQueryChange("JARDIN")
+        val garden = vm.uiState.first { it.query == "JARDIN" }.groups
+        assertEquals(listOf("Jardín y plantas"), garden.map { it.categoryName })
+        assertEquals(5, garden.single().templates.size)
+        vm.onQueryChange("pasaporte")
+        assertEquals(listOf("Pasaporte"), vm.uiState.first { it.query == "pasaporte" }.groups.flatMap { it.templates }.map { it.name })
+        vm.onQueryChange("submarino")
+        assertTrue(vm.uiState.first { it.query == "submarino" }.groups.isEmpty())
+    }
+
+    @Test
+    fun `a template whose category is missing offers it as new and creates it on save`() = runTest {
+        app.categories.delete(app.categoryId("Jardín y plantas"))
+        val vm = startingPoint(SavedStateHandle(route = StartingPointDestination("lawn")))
+        val state = vm.uiState.first { it.fields != null }
+        assertEquals("Jardín y plantas", state.missingCategory?.name)
+        assertNull(state.fields?.categoryId)
+        assertTrue(requireNotNull(state.fields).newCategory)
+
+        // Another category, and back to the new one.
+        vm.onCategoryChange(app.categoryId("Hogar"))
+        assertFalse(requireNotNull(vm.uiState.first { it.fields?.categoryId != null }.fields).newCategory)
+        vm.onNewCategoryChoose()
+        vm.uiState.first { it.fields?.newCategory == true }
+
+        vm.onSave()
+        val itemId = requireNotNull(vm.uiState.first { it.createdItemId != null }.createdItemId)
+        val garden = requireNotNull(app.categories.findByName("jardin y plantas"))
+        assertEquals(garden.id, requireNotNull(app.items.get(itemId)).categoryId)
+        assertNull(vm.uiState.first { it.missingCategory == null }.missingCategory)
     }
 
     @Test

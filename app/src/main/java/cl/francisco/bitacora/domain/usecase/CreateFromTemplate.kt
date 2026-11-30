@@ -1,6 +1,8 @@
 package cl.francisco.bitacora.domain.usecase
 
 import cl.francisco.bitacora.core.time.TimeProvider
+import cl.francisco.bitacora.domain.model.Category
+import cl.francisco.bitacora.domain.model.CategorySuggestion
 import cl.francisco.bitacora.domain.model.Entry
 import cl.francisco.bitacora.domain.model.Item
 import cl.francisco.bitacora.domain.model.ItemTemplate
@@ -34,6 +36,8 @@ data class StartingPointDraft(
     val template: ItemTemplate,
     val name: String,
     val categoryId: Long?,
+    /** With no [categoryId]: the template's category, which the user does not have yet, is created. */
+    val newCategory: CategorySuggestion? = null,
     val answers: List<StartingPointAnswer> = emptyList(),
     /** The meter today, for templates with one: the first reading of the projection. */
     val currentMeter: Long? = null,
@@ -65,7 +69,8 @@ sealed interface CreateFromTemplateResult {
 /**
  * Creates an item from a template with its tasks and, from the answers of "Punto de partida",
  * an entry "Registro inicial" per task (with its meter reading) or, for documents, a manual
- * reminder on the expiry date, all in one transaction (RF-02, SPEC §13).
+ * reminder on the expiry date, all in one transaction (RF-02, SPEC §13). When the user does not
+ * have the template's category, it is created last in the same transaction.
  */
 class CreateFromTemplate @Inject constructor(
     private val transaction: TransactionRunner,
@@ -83,15 +88,27 @@ class CreateFromTemplate @Inject constructor(
     suspend operator fun invoke(draft: StartingPointDraft): CreateFromTemplateResult {
         val today = time.today()
         validate(draft, today)?.let { return it }
-        val categoryId = checkNotNull(draft.categoryId)
         val defaultAdvanceDays = settings.current().defaultAdvanceDays
         val template = draft.template
         val answers = draft.answers.filter { it.date != null }.associateBy { it.taskName }
 
         val touched = mutableSetOf<Long>()
         val result = transaction.inTransaction {
-            if (categories.get(categoryId) == null) {
-                return@inTransaction CreateFromTemplateResult.Invalid(setOf(StartingPointError.CATEGORY_REQUIRED))
+            val categoryId = when (val chosen = draft.categoryId) {
+                null -> {
+                    val suggestion = checkNotNull(draft.newCategory)
+                    // Someone may have added it in the meantime: never a duplicate name.
+                    categories.findByName(suggestion.name)?.id ?: categories.insert(
+                        Category(
+                            name = suggestion.name,
+                            emoji = suggestion.emoji,
+                            isSensitive = suggestion.isSensitive,
+                            sortOrder = categories.nextSortOrder(),
+                        ),
+                    )
+                }
+                else -> chosen.takeIf { categories.get(it) != null }
+                    ?: return@inTransaction CreateFromTemplateResult.Invalid(setOf(StartingPointError.CATEGORY_REQUIRED))
             }
             val itemId = items.insert(
                 Item(categoryId = categoryId, name = draft.name.trim(), emoji = template.emoji, meterUnit = template.meterUnit),
@@ -141,7 +158,7 @@ class CreateFromTemplate @Inject constructor(
         val name = draft.name.trim()
         if (name.isEmpty()) errors += StartingPointError.NAME_REQUIRED
         if (name.codePointCount(0, name.length) > Item.NAME_MAX_LENGTH) errors += StartingPointError.NAME_TOO_LONG
-        if (draft.categoryId == null) errors += StartingPointError.CATEGORY_REQUIRED
+        if (draft.categoryId == null && draft.newCategory == null) errors += StartingPointError.CATEGORY_REQUIRED
         if ((draft.currentMeter ?: 0) < 0) errors += StartingPointError.NEGATIVE_METER
 
         val wrongTasks = mutableSetOf<String>()

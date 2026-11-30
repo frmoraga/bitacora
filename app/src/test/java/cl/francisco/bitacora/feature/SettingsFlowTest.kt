@@ -1,12 +1,15 @@
 package cl.francisco.bitacora.feature
 
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -77,6 +80,8 @@ class SettingsFlowTest {
         compose.onNodeWithText(text(R.string.categories_new)).performClick()
         compose.waitForNode(textField(text(R.string.category_name)))
         compose.onNode(textField(text(R.string.category_name))).performTextInput("Jardín")
+        // The emoji with one tap, from the suggested ones.
+        compose.onNodeWithText("🔧").performClick()
         compose.onNodeWithText(text(R.string.category_sensitive)).performClick()
         compose.onNodeWithText(text(R.string.action_save)).performClick()
         // The name typed in the form matches too: wait for the row of the list.
@@ -92,7 +97,25 @@ class SettingsFlowTest {
         runBlocking {
             val patio = requireNotNull(categories.findByName("patio"))
             assertTrue(patio.isSensitive)
-            assertEquals(8, categories.getAll().size)
+            assertEquals("🔧", patio.emoji)
+            assertEquals(12, categories.getAll().size)
         }
+    }
+
+    /** Phase 11 is done when a missing suggested category comes back from Categories. */
+    @Test
+    fun `a missing suggested category is added from Categories`() {
+        runBlocking { categories.delete(requireNotNull(categories.findByName("Jardín y plantas")).id) }
+        openSettings()
+        compose.onNodeWithText(text(R.string.settings_categories_row)).performScrollTo().performClick()
+        compose.waitForText("Documentos y trámites")
+
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text(R.string.categories_suggested)))
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Jardín y plantas"))
+        compose.onNodeWithText("Jardín y plantas").performClick()
+        compose.waitUntil(5_000) { runBlocking { categories.findByName("jardin y plantas") != null } }
+        // No suggestions left: the section goes away.
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(text(R.string.categories_suggested)).fetchSemanticsNodes().isEmpty() }
+        runBlocking { assertEquals("🌱", categories.findByName("jardin y plantas")?.emoji) }
     }
 }

@@ -50,7 +50,7 @@ class ItemsViewModel @Inject constructor(
             query = currentQuery,
             categoryFilter = category,
             showArchived = archived,
-            categories = data.categories,
+            categories = ObserveItemList.chipCategories(data, archived, category),
             sections = ObserveItemList.sections(data, currentQuery, category, archived),
             hasItems = data.items.isNotEmpty(),
             today = time.today(),

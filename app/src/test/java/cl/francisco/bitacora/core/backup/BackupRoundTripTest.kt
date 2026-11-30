@@ -145,7 +145,7 @@ class BackupRoundTripTest {
         val absolute = zip("manifest.json" to manifest(), "/data/x" to "x")
         assertEquals(ImportBackupResult.Damaged, target.backupImporter.restore { ByteArrayInputStream(absolute) })
 
-        assertEquals(7, target.categories.getAll().size)
+        assertEquals(11, target.categories.getAll().size)
         assertFalse(File(target.context.filesDir.parentFile, "shared_prefs/x.xml").exists())
     }
 
@@ -154,7 +154,7 @@ class BackupRoundTripTest {
         val future = zip("manifest.json" to manifest(version = BackupFormat.FORMAT_VERSION + 1), "data.json" to "{}")
         assertEquals(BackupCheck.NewerVersion, target.backupImporter.check { ByteArrayInputStream(future) })
         assertEquals(ImportBackupResult.NewerVersion, target.backupImporter.restore { ByteArrayInputStream(future) })
-        assertEquals(7, target.categories.getAll().size)
+        assertEquals(11, target.categories.getAll().size)
     }
 
     @Test
@@ -173,6 +173,6 @@ class BackupRoundTripTest {
         assertEquals(ImportBackupResult.Damaged, target.backupImporter.restore { ByteArrayInputStream(zip("manifest.json" to manifest(), "data.json" to broken)) })
         val badDate = broken.replace("2026-05-10", "10-05-2026")
         assertEquals(ImportBackupResult.Damaged, target.backupImporter.restore { ByteArrayInputStream(zip("manifest.json" to manifest(), "data.json" to badDate)) })
-        assertEquals(7, target.categories.getAll().size)
+        assertEquals(11, target.categories.getAll().size)
     }
 }

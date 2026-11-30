@@ -9,6 +9,7 @@ import cl.francisco.bitacora.core.templates.TemplateCatalog
 import cl.francisco.bitacora.core.time.TimeProvider
 import cl.francisco.bitacora.core.ui.SavedDraft
 import cl.francisco.bitacora.domain.model.Category
+import cl.francisco.bitacora.domain.model.CategorySuggestion
 import cl.francisco.bitacora.domain.model.Item
 import cl.francisco.bitacora.domain.model.ItemTemplate
 import cl.francisco.bitacora.domain.repository.CategoryRepository
@@ -35,6 +36,8 @@ import javax.inject.Inject
 data class StartingPointFields(
     val name: String,
     val categoryId: Long? = null,
+    /** The template's category, which does not exist yet, is chosen: it is created on save. */
+    val newCategory: Boolean = false,
     /** Epoch days: when it was last done, or when it expires. */
     val dates: Map<String, Long> = emptyMap(),
     /** Digits only. */
@@ -49,6 +52,8 @@ data class StartingPointUiState(
     /** Null once loaded means the template does not exist. */
     val template: ItemTemplate? = null,
     val categories: List<Category> = emptyList(),
+    /** The template's category when the user does not have it: offered as "(nueva)". */
+    val missingCategory: CategorySuggestion? = null,
     val fields: StartingPointFields? = null,
     val errors: Set<StartingPointError> = emptySet(),
     /** Answers with a problem, by task name. */
@@ -89,6 +94,7 @@ class StartingPointViewModel @Inject constructor(
             loading = template != null && current == null,
             template = template,
             categories = all,
+            missingCategory = template?.category?.takeIf { it.isMissingFrom(all) },
             fields = current,
             errors = st.errors,
             wrongTasks = st.wrongTasks,
@@ -104,9 +110,10 @@ class StartingPointViewModel @Inject constructor(
         if (template != null && fields.value == null) viewModelScope.launch { load(template) }
     }
 
-    /** The template's category is preselected when it still exists with its name. */
+    /** The template's category is preselected: the existing one with its name, or a new one. */
     private suspend fun load(template: ItemTemplate) {
-        val loaded = StartingPointFields(name = template.name, categoryId = categories.findByName(template.categoryName)?.id)
+        val existing = categories.findByName(template.categoryName)
+        val loaded = StartingPointFields(name = template.name, categoryId = existing?.id, newCategory = existing == null)
         initialDraft.set(loaded)
         setFields(loaded)
     }
@@ -120,7 +127,12 @@ class StartingPointViewModel @Inject constructor(
         edit(StartingPointError.NAME_REQUIRED, StartingPointError.NAME_TOO_LONG) { it.copy(name = limited) }
     }
 
-    fun onCategoryChange(categoryId: Long) = edit(StartingPointError.CATEGORY_REQUIRED) { it.copy(categoryId = categoryId) }
+    fun onCategoryChange(categoryId: Long) = edit(StartingPointError.CATEGORY_REQUIRED) {
+        it.copy(categoryId = categoryId, newCategory = false)
+    }
+
+    /** Chooses the template's category that does not exist yet. */
+    fun onNewCategoryChoose() = edit(StartingPointError.CATEGORY_REQUIRED) { it.copy(categoryId = null, newCategory = true) }
 
     /** Null clears the answer. */
     fun onDateChange(taskName: String, date: LocalDate?) = editTask(taskName) { current ->
@@ -147,6 +159,7 @@ class StartingPointViewModel @Inject constructor(
                     template = chosen,
                     name = current.name,
                     categoryId = current.categoryId,
+                    newCategory = chosen.category.takeIf { current.categoryId == null && current.newCategory },
                     answers = chosen.askedTasks.map { task ->
                         StartingPointAnswer(task.name, current.date(task.name), current.meters[task.name]?.toLongOrNull())
                     },

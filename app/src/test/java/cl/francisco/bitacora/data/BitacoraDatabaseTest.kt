@@ -42,7 +42,9 @@ class BitacoraDatabaseTest {
     fun `seeds the default categories with Salud as sensitive`() = runTest {
         val categories = app.categories.getAll()
         assertEquals(
-            listOf("Hogar", "Vehículos", "Salud", "Mascotas", "Documentos y trámites", "Tecnología", "Otros"),
+            listOf(
+                "Hogar", "Vehículos", "Salud", "Mascotas", "Documentos y trámites", "Pagos y suscripciones", "Tecnología", "Jardín y plantas", "Cuidado personal", "Deporte", "Otros",
+            ),
             categories.map { it.name },
         )
         assertEquals(listOf("Salud"), categories.filter { it.isSensitive }.map { it.name })

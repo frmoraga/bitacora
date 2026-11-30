@@ -52,6 +52,7 @@ import cl.francisco.bitacora.core.ui.meterFieldLabelOf
 import cl.francisco.bitacora.core.ui.recurrenceTextOf
 import cl.francisco.bitacora.core.ui.theme.BitacoraTheme
 import cl.francisco.bitacora.domain.model.Category
+import cl.francisco.bitacora.domain.model.CategorySuggestion
 import cl.francisco.bitacora.domain.model.IntervalUnit
 import cl.francisco.bitacora.domain.model.Item
 import cl.francisco.bitacora.domain.model.ItemTemplate
@@ -67,6 +68,7 @@ data class StartingPointActions(
     val onClose: () -> Unit = {},
     val onNameChange: (String) -> Unit = {},
     val onCategoryChange: (Long) -> Unit = {},
+    val onNewCategoryChoose: () -> Unit = {},
     val onDateChange: (taskName: String, date: LocalDate?) -> Unit = { _, _ -> },
     val onMeterChange: (taskName: String, value: String) -> Unit = { _, _ -> },
     val onCurrentMeterChange: (String) -> Unit = {},
@@ -88,6 +90,7 @@ fun StartingPointRoute(
             onClose = onClose,
             onNameChange = viewModel::onNameChange,
             onCategoryChange = viewModel::onCategoryChange,
+            onNewCategoryChoose = viewModel::onNewCategoryChoose,
             onDateChange = viewModel::onDateChange,
             onMeterChange = viewModel::onMeterChange,
             onCurrentMeterChange = viewModel::onCurrentMeterChange,
@@ -215,6 +218,16 @@ private fun NameAndCategory(state: StartingPointUiState, fields: StartingPointFi
                     label = { Text(stringResource(R.string.format_emoji_name, category.emoji, category.name)) },
                 )
             }
+            state.missingCategory?.let { missing ->
+                FilterChip(
+                    selected = fields.categoryId == null && fields.newCategory,
+                    onClick = actions.onNewCategoryChoose,
+                    label = {
+                        val name = stringResource(R.string.format_emoji_name, missing.emoji, missing.name)
+                        Text(stringResource(R.string.starting_point_new_category, name))
+                    },
+                )
+            }
         }
         if (StartingPointError.CATEGORY_REQUIRED in state.errors) {
             Text(
@@ -290,7 +303,7 @@ private fun StartingPointScreenPreview() {
         id = "car",
         name = "Auto",
         emoji = "🚗",
-        categoryName = "Vehículos",
+        category = CategorySuggestion("Vehículos", "🚗"),
         meterUnit = "km",
         tasks = listOf(
             TemplateTask("Cambio de aceite y filtro", Recurrence(TimeInterval(6, IntervalUnit.MONTHS), 10_000), 14),

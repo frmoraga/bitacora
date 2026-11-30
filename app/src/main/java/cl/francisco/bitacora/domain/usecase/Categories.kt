@@ -47,7 +47,7 @@ class SaveCategory @Inject constructor(
                 name = draft.name.trim(),
                 emoji = draft.emoji.trim(),
                 isSensitive = draft.sensitive,
-                sortOrder = previous?.sortOrder ?: ((categories.getAll().maxOfOrNull { it.sortOrder } ?: -1) + 1),
+                sortOrder = previous?.sortOrder ?: categories.nextSortOrder(),
                 createdAt = previous?.createdAt ?: Instant.EPOCH,
             )
             if (previous == null) {
@@ -70,6 +70,9 @@ class SaveCategory @Inject constructor(
         }
     }
 }
+
+/** Where a new category goes: after the last one. */
+internal suspend fun CategoryRepository.nextSortOrder(): Int = (getAll().maxOfOrNull { it.sortOrder } ?: -1) + 1
 
 sealed interface DeleteCategoryResult {
     data object Deleted : DeleteCategoryResult

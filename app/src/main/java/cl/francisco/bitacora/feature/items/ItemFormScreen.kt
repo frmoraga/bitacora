@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.francisco.bitacora.R
+import cl.francisco.bitacora.core.ui.components.EmojiSuggestions
 import cl.francisco.bitacora.core.ui.components.DiscardChangesDialog
 import cl.francisco.bitacora.core.ui.components.FormSaveBar
 import cl.francisco.bitacora.core.ui.components.SwitchRow
@@ -180,6 +181,7 @@ fun ItemFormScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+            EmojiSuggestions(selected = fields.emoji, onSelect = onEmojiChange)
 
             OutlinedTextField(
                 value = fields.notes,

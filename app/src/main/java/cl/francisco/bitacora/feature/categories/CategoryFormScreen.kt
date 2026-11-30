@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.francisco.bitacora.R
+import cl.francisco.bitacora.core.ui.components.EmojiSuggestions
 import cl.francisco.bitacora.core.ui.components.ConfirmDialog
 import cl.francisco.bitacora.core.ui.components.DiscardChangesDialog
 import cl.francisco.bitacora.core.ui.components.FormSaveBar
@@ -142,6 +143,7 @@ fun CategoryFormScreen(state: CategoryFormUiState, actions: CategoryFormActions,
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+            EmojiSuggestions(selected = state.fields.emoji, onSelect = actions.onEmojiChange)
             SwitchRow(
                 text = stringResource(R.string.category_sensitive),
                 supportingText = stringResource(R.string.category_sensitive_hint),

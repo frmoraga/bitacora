@@ -25,9 +25,10 @@ suyo de decidir (gustos, prioridades, cambios de alcance) o lo que contradice al
 - Fase 7 (historial, búsqueda, gasto y plantillas): hecha (20-11-2026).
 - Fase 8 (respaldo y privacidad): hecha (23-11-2026).
 - Fase 9 (pulido, más tema y categorías en Ajustes): hecha (24-11-2026).
-- Fase 10 (widget): hecha (25-11-2026). 362 tests en verde (1 se salta en Windows), lint limpio,
-  build release con R8.
-- Las 11 fases de la sección 15 están hechas. Lo que siga (las ideas de la sección 16 u otras) es
+- Fase 10 (widget): hecha (25-11-2026).
+- Fase 11 (categorías y plantillas): hecha (30-11-2026). 370 tests en verde (1 se salta en Windows),
+  lint limpio, build release con R8.
+- Las 12 fases de la sección 15 están hechas. Lo que siga (las ideas de la sección 16 u otras) es
   alcance nuevo: se acuerda con el usuario y se escribe primero en SPEC.md.
 
 ## Stack
@@ -69,7 +70,8 @@ cl.francisco.bitacora
 │   ├── files               AttachmentStorage (carpetas, commit/rollback, limpieza, FileProvider),
 │   │                       AttachmentImporter (fotos y PDF al elegirlos), ImageCompressor (EXIF, 2.560 px,
 │   │                       JPEG 85), PdfThumbnails (primera página en cacheDir), AttachmentIntents (abrir, compartir)
-│   ├── templates           TemplateCatalog: las plantillas de SPEC 13 en código, con textos de strings.xml
+│   ├── templates           CategoryCatalog (categorías sugeridas: semilla, "Sugeridas" y la de cada plantilla)
+│   │                       y TemplateCatalog (las plantillas de SPEC 13), en código y con textos de strings.xml
 │   ├── backup              BackupFormat (manifest y DTOs), BackupExporter y BackupImporter (.zip, zip slip)
 │   ├── security            AppLock (cuándo bloquear), DeviceLock y UnlockPrompt (BiometricPrompt), SecurityModule
 │   ├── debug               SampleDataGenerator: 2.000 registros de prueba, solo desde Ajustes en debug
@@ -80,7 +82,7 @@ cl.francisco.bitacora
 │   └── ui                  tema (con colores de estado), componentes comunes (selectores de fecha y
 │                           hora, repetición, aviso anticipado, chip de estado, GroupedNumberField,
 │                           AttachmentTile y AttachmentThumbnail, ZoomableImage, SearchField y
-│                           CategoryFilterChips, twoLineTopBarHeight),
+│                           CategoryFilterChips, EmojiSuggestions, twoLineTopBarHeight),
 │                           textos (Formatting, incluidos los de km), SavedDraft
 ├── domain                  Kotlin puro, sin imports de Android (lo verifica DomainPurityTest)
 │   ├── model               Category, Item, Task, Entry, Reminder, MeterReading, Attachment (y PendingAttachment), Recurrence,
@@ -109,10 +111,11 @@ cl.francisco.bitacora
     ├── tasks               formulario de actividad (repetición, aviso anticipado, Recordarme, eliminar o combinar)
     ├── entries             formulario (con "Próximo recordatorio" y adjuntos) y detalle de registro, elegir elemento
     ├── attachments         visor de fotos a pantalla completa (PhotoViewerDestination)
-    ├── templates           "Nuevo elemento" (lista de plantillas) y Punto de partida
+    ├── templates           "Nuevo elemento" (plantillas con buscador) y Punto de partida (ofrece crear la
+    │                       categoría de la plantilla si no existe)
     ├── reminders           formulario de recordatorio manual, con hora opcional
     ├── settings            Ajustes: avisos, privacidad, apariencia y accesos a Categorías y Respaldo
-    ├── categories          lista ordenable y formulario de categoría
+    ├── categories          lista ordenable con "Sugeridas" y formulario de categoría
     ├── backup              Respaldo: exportar e importar el .zip con confirmación
     ├── lock                pantalla de bloqueo
     ├── history             historial global por mes, búsqueda sin tildes y filtros por categoría y elemento
@@ -250,6 +253,13 @@ En Git Bash: `export JAVA_HOME="C:\\Users\\fmoraga\\.jdks\\jdk-21.0.13+9"` antes
   ("Method setUp() should be void").
 - Después de guardar un formulario, `waitForText(nombre)` encuentra el nombre que se acaba de escribir en
   el campo. Para esperar la fila de la lista usar `hasText(nombre) and !hasSetTextAction()`.
+- Categorías: la semilla, las "Sugeridas" de Categorías y la categoría de cada plantilla salen de
+  `CategoryCatalog`, y se comparan por nombre normalizado (`CategorySuggestion.matches`). Para una
+  categoría nueva, el orden es `CategoryRepository.nextSortOrder()`. Los chips de Elementos e
+  Historial solo muestran las categorías en uso (`chipCategories`), más la elegida.
+- Hay 43 plantillas: en tests de punta a punta, buscar la plantilla con el buscador de "Nuevo
+  elemento" en vez de desplazarse. En la fila de emojis sugeridos (un `LazyRow`), solo los primeros
+  están compuestos.
 - Elegir una fecha en tests: el `DatePicker` usa los textos en inglés de Material 3 en Robolectric.
   Tocar "Switch to text input mode", escribir los dígitos "MMddyyyy" en el campo del diálogo y luego
   "Aceptar" (`TemplateFlowTest`).

@@ -63,6 +63,18 @@ class HistoryViewModelTest {
     }
 
     @Test
+    fun `the category chips show the categories with entries, plus the chosen one`() = runTest {
+        val vm = viewModel()
+        assertEquals(listOf("Vehículos", "Salud"), vm.uiState.first { it.months.isNotEmpty() }.categories.map { it.name })
+
+        vm.onQueryChange("medico")
+        assertEquals(listOf("Salud"), vm.uiState.first { it.query == "medico" && it.months.size == 1 }.categories.map { it.name })
+        val pets = app.categoryId("Mascotas")
+        vm.onCategoryFilterChange(pets)
+        assertEquals(listOf("Salud", "Mascotas"), vm.uiState.first { it.categoryFilter == pets }.categories.map { it.name })
+    }
+
+    @Test
     fun `filters by category and then by item, and the item filter goes with its category`() = runTest {
         val vm = viewModel()
         vm.uiState.first { it.months.isNotEmpty() }
