@@ -21,6 +21,8 @@ data class TaskDraft(
     /** Null on a new task means "the default from Settings"; on an edit, keep the current one. */
     val advanceDays: Int? = null,
     val remindersEnabled: Boolean = true,
+    /** "Si se me pasa". Null keeps the current value (true on a new task). */
+    val repeatOverdue: Boolean? = null,
 )
 
 enum class TaskError {
@@ -74,6 +76,7 @@ class SaveTask @Inject constructor(
                 recurrence = draft.recurrence,
                 advanceDays = draft.advanceDays ?: previous?.advanceDays ?: defaultAdvanceDays,
                 remindersEnabled = draft.remindersEnabled,
+                repeatOverdue = draft.repeatOverdue ?: previous?.repeatOverdue ?: true,
                 createdAt = previous?.createdAt ?: Instant.EPOCH,
             )
             val taskId = if (previous == null) {

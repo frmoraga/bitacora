@@ -2,6 +2,7 @@ package cl.francisco.bitacora.domain.reminders
 
 import cl.francisco.bitacora.domain.model.AppSettings
 import cl.francisco.bitacora.domain.model.Reminder
+import cl.francisco.bitacora.domain.model.ReminderSource
 import cl.francisco.bitacora.domain.schedule.UpcomingReminder
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -28,9 +29,20 @@ object NoticePlanner {
         settings: AppSettings,
     ): List<PlannedNotice> = reminders.mapNotNull { upcoming ->
         if (upcoming.item.archived) return@mapNotNull null
-        noticeFor(today, upcoming.reminder, upcoming.due.date, settings.overdueRepeatDays)
+        noticeFor(today, upcoming.reminder, upcoming.due.date, overdueRepeatDays(upcoming, settings))
             ?.let { PlannedNotice(upcoming, it) }
     }
+
+    /**
+     * `r` of SPEC §5.8: the one from Settings, except for the automatic reminder of a task whose
+     * "Si se me pasa" says not to notify again. Manual reminders always follow Settings.
+     */
+    fun overdueRepeatDays(upcoming: UpcomingReminder, settings: AppSettings): Int =
+        if (upcoming.reminder.source == ReminderSource.AUTO && upcoming.task?.repeatOverdue == false) {
+            0
+        } else {
+            settings.overdueRepeatDays
+        }
 
     /**
      * Evaluates the rules in order; the first one that applies wins.

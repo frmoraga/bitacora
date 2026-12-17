@@ -163,6 +163,8 @@ data class TaskDto(
     val meterInterval: Long? = null,
     val advanceDays: Int,
     val remindersEnabled: Boolean = true,
+    /** Missing in backups made before phase 12. */
+    val repeatOverdue: Boolean = true,
     val createdAt: String,
     val updatedAt: String,
 )
@@ -244,6 +246,7 @@ private fun Task.toDto() = TaskDto(
     meterInterval = recurrence.meter,
     advanceDays = advanceDays,
     remindersEnabled = remindersEnabled,
+    repeatOverdue = repeatOverdue,
     createdAt = createdAt.toString(),
     updatedAt = updatedAt.toString(),
 )
@@ -258,6 +261,7 @@ private fun TaskDto.toDomain(): Task {
         recurrence = Recurrence(time = time, meter = meterInterval),
         advanceDays = advanceDays,
         remindersEnabled = remindersEnabled,
+        repeatOverdue = repeatOverdue,
         createdAt = Instant.parse(createdAt),
         updatedAt = Instant.parse(updatedAt),
     )

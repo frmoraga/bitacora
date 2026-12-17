@@ -12,6 +12,8 @@ import cl.francisco.bitacora.domain.model.ReminderSource
 import cl.francisco.bitacora.domain.model.ReminderState
 import cl.francisco.bitacora.domain.model.StartingQuestion
 import cl.francisco.bitacora.domain.model.Task
+import cl.francisco.bitacora.domain.model.TemplateTask
+import cl.francisco.bitacora.domain.model.TimeInterval
 import cl.francisco.bitacora.domain.reminders.ReminderChangeListener
 import cl.francisco.bitacora.domain.repository.CategoryRepository
 import cl.francisco.bitacora.domain.repository.EntryRepository
@@ -56,14 +58,21 @@ enum class StartingPointError {
     /** A meter value without the date it was read. */
     METER_WITHOUT_DATE,
     NEGATIVE_METER,
+
+    /** A repetition changed with "Cambiar" is empty or out of range. */
+    INVALID_REPETITION,
 }
 
 sealed interface CreateFromTemplateResult {
     /** [reminds] is true when something will remind: ask for the notification permission. */
     data class Created(val itemId: Long, val reminds: Boolean) : CreateFromTemplateResult
 
-    /** [taskNames] are the answers with a problem. */
-    data class Invalid(val errors: Set<StartingPointError>, val taskNames: Set<String> = emptySet()) : CreateFromTemplateResult
+    /** [taskNames] are the answers with a problem; [repetitionTaskNames], the tasks with a wrong repetition. */
+    data class Invalid(
+        val errors: Set<StartingPointError>,
+        val taskNames: Set<String> = emptySet(),
+        val repetitionTaskNames: Set<String> = emptySet(),
+    ) : CreateFromTemplateResult
 }
 
 /**
@@ -174,6 +183,14 @@ class CreateFromTemplate @Inject constructor(
                 errors += problems
             }
         }
-        return if (errors.isEmpty()) null else CreateFromTemplateResult.Invalid(errors, wrongTasks)
+        // The template may come with repetitions changed in "Punto de partida" (phase 12).
+        val wrongRepetitions = draft.template.tasks.filterNot { it.hasValidRepetition() }.map { it.name }.toSet()
+        if (wrongRepetitions.isNotEmpty()) errors += StartingPointError.INVALID_REPETITION
+        return if (errors.isEmpty()) null else CreateFromTemplateResult.Invalid(errors, wrongTasks, wrongRepetitions)
     }
+
+    private fun TemplateTask.hasValidRepetition(): Boolean =
+        recurrence.time?.let { it.value in TimeInterval.VALID_RANGE } != false &&
+            recurrence.meter?.let { it > 0 } != false &&
+            advanceDays?.let { it in Task.ADVANCE_DAYS_RANGE } != false
 }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
@@ -17,11 +18,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -34,7 +37,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -50,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -74,8 +84,8 @@ import cl.francisco.bitacora.core.ui.meterStaleTextOf
 import cl.francisco.bitacora.core.ui.meterSummaryTextOf
 import cl.francisco.bitacora.core.ui.meterTextOf
 import cl.francisco.bitacora.core.ui.meterUpdateLabelOf
-import cl.francisco.bitacora.core.ui.recurrenceTextOf
 import cl.francisco.bitacora.core.ui.relativeDateText
+import cl.francisco.bitacora.core.ui.taskScheduleTextOf
 import cl.francisco.bitacora.domain.schedule.UpcomingReminder
 import cl.francisco.bitacora.core.ui.theme.BitacoraTheme
 import cl.francisco.bitacora.domain.model.Category
@@ -105,6 +115,19 @@ fun ItemDetailRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.closed) { if (state.closed) onBack() }
+    val snackbar = remember { SnackbarHostState() }
+    val quickEntry = state.quickEntry
+    val savedText = quickEntry?.let { stringResource(R.string.task_done_today_saved, it.taskName) }
+    val undoLabel = stringResource(R.string.action_undo)
+    LaunchedEffect(quickEntry) {
+        if (quickEntry == null || savedText == null) return@LaunchedEffect
+        val result = snackbar.showSnackbar(savedText, actionLabel = undoLabel, duration = SnackbarDuration.Long)
+        if (result == SnackbarResult.ActionPerformed) {
+            viewModel.onUndoQuickEntry(quickEntry.entryId)
+        } else {
+            viewModel.onQuickEntryShown()
+        }
+    }
     ItemDetailScreen(
         state = state,
         onBack = onBack,
@@ -120,6 +143,8 @@ fun ItemDetailRoute(
         onDeleteRequest = viewModel::onDeleteRequest,
         onDeleteConfirm = viewModel::onDeleteConfirm,
         onDeleteDismiss = viewModel::onDeleteDismiss,
+        onDoneToday = viewModel::onDoneToday,
+        snackbarHostState = snackbar,
         meterActions = MeterActions(
             onUpdate = onUpdateMeter,
             onDeleteReadingRequest = viewModel::onDeleteReadingRequest,
@@ -156,11 +181,14 @@ fun ItemDetailScreen(
     onNewReminder: (Long) -> Unit = {},
     onEditReminder: (Long, Long) -> Unit = { _, _ -> },
     meterActions: MeterActions = MeterActions(),
+    onDoneToday: (taskId: Long) -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val detail = state.detail
     var showReadings by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -209,6 +237,7 @@ fun ItemDetailScreen(
                 contentPadding = innerPadding,
                 onEditTask = { taskId -> onEditTask(detail.item.id, taskId) },
                 onRecord = { taskId -> onRecord(detail.item.id, taskId) },
+                onDoneToday = onDoneToday,
                 onOpenEntry = onOpenEntry,
                 onHistoryFilterChange = onHistoryFilterChange,
                 onEditReminder = { reminderId -> onEditReminder(detail.item.id, reminderId) },
@@ -307,6 +336,7 @@ private fun ItemDetailContent(
     contentPadding: PaddingValues,
     onEditTask: (Long) -> Unit,
     onRecord: (Long) -> Unit,
+    onDoneToday: (Long) -> Unit,
     onOpenEntry: (Long) -> Unit,
     onHistoryFilterChange: (Long?) -> Unit,
     onEditReminder: (Long) -> Unit,
@@ -333,6 +363,7 @@ private fun ItemDetailContent(
             onToggleOtherTasks = { otherTasksExpanded = !otherTasksExpanded },
             onEditTask = onEditTask,
             onRecord = onRecord,
+            onDoneToday = onDoneToday,
         )
 
         if (detail.manualReminders.isNotEmpty()) {
@@ -372,6 +403,7 @@ private fun LazyListScope.tasksSection(
     onToggleOtherTasks: () -> Unit,
     onEditTask: (Long) -> Unit,
     onRecord: (Long) -> Unit,
+    onDoneToday: (Long) -> Unit,
 ) {
     if (detail.tasks.isEmpty()) {
         item(key = "tasks-empty") {
@@ -386,12 +418,15 @@ private fun LazyListScope.tasksSection(
     }
     if (detail.repeatingTasks.isNotEmpty()) {
         item(key = "repeating-header") { SectionHeader(stringResource(R.string.item_repeating_tasks)) }
+        // Until the first entry, a line says how it works (phase 12).
+        if (detail.entries.isEmpty()) item(key = "how-it-works") { HowItWorksHint() }
         items(detail.repeatingTasks, key = { "task-${it.task.id}" }) { summary ->
-            RepeatingTaskRow(
+            RepeatingTaskCard(
                 summary = summary,
-                meterUnit = detail.item.meterUnit,
+                item = detail.item,
                 today = today,
                 onEdit = { onEditTask(summary.task.id) },
+                onDoneToday = { onDoneToday(summary.task.id) },
                 onRecord = { onRecord(summary.task.id) },
             )
         }
@@ -602,48 +637,94 @@ private fun TaskRow(summary: TaskSummary, today: LocalDate, onEdit: () -> Unit, 
     }
 }
 
-/** A repeating task: its repetition, last time, next due date and status (section 9). */
+/** "Anota cada vez que lo hagas y te aviso cuando toque de nuevo", while the item has no entries. */
 @Composable
-private fun RepeatingTaskRow(
+private fun HowItWorksHint() {
+    Row(
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text = stringResource(R.string.item_detail_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 12.dp),
+        )
+    }
+}
+
+/**
+ * A repeating task (section 9): name with its edit button, repetition and notice, last time, next
+ * date and status, "Lo hice hoy" (RF-34) and "Registrar…" (the full form).
+ */
+@Composable
+private fun RepeatingTaskCard(
     summary: TaskSummary,
-    meterUnit: String?,
+    item: Item,
     today: LocalDate,
     onEdit: () -> Unit,
+    onDoneToday: () -> Unit,
     onRecord: () -> Unit,
 ) {
     val task = summary.task
     val last = summary.lastEntry
     val reminder = summary.autoReminder
-    ListItem(
-        onClick = onEdit,
-        overlineContent = recurrenceTextOf(task.recurrence, meterUnit)?.let { { Text(it) } },
-        supportingContent = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    if (last == null) {
-                        // RF-15: no entries, no reminder.
-                        stringResource(R.string.task_no_entries_repeating)
-                    } else {
-                        stringResource(R.string.task_last_entry, relativeDateText(last.date, today))
-                    },
-                )
-                when {
-                    !task.remindersEnabled -> Text(stringResource(R.string.task_reminders_off))
-                    reminder != null -> {
-                        reminder.due.date?.let { due ->
-                            Text(stringResource(R.string.task_next_due, dueTextOf(due, null, today)))
+    val meterUnit = item.meterUnit
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp)) {
+            Text(text = task.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            IconButton(onClick = onEdit) {
+                Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.task_edit_named, task.name))
+            }
+        }
+        Column(
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            taskScheduleTextOf(task.recurrence, meterUnit, task.advanceDays, task.remindersEnabled)?.let {
+                Text(text = it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(
+                text = if (last == null) {
+                    // RF-15: no entries, no reminder.
+                    stringResource(R.string.task_no_entries_repeating)
+                } else {
+                    stringResource(R.string.task_last_entry, relativeDateText(last.date, today))
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (task.remindersEnabled && reminder != null) {
+                reminder.due.date?.let { due ->
+                    Text(stringResource(R.string.task_next_due, dueTextOf(due, null, today)), style = MaterialTheme.typography.bodyMedium)
+                }
+                meterLeftTextOf(reminder.due, meterUnit, today)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                ReminderStatusChip(reminder.status)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                // By meter the entry needs a reading: only the full form (SPEC §16).
+                if (!(item.hasMeter && task.recurrence.meter != null)) {
+                    val doneToday = last?.date == today
+                    val doneLabel = stringResource(R.string.task_done_today_named, task.name)
+                    FilledTonalButton(
+                        onClick = onDoneToday,
+                        enabled = !doneToday,
+                        modifier = Modifier.semantics { if (!doneToday) contentDescription = doneLabel },
+                    ) {
+                        if (doneToday) {
+                            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.size(8.dp))
                         }
-                        meterLeftTextOf(reminder.due, meterUnit, today)?.let { Text(it) }
-                        ReminderStatusChip(reminder.status)
+                        Text(stringResource(if (doneToday) R.string.task_done_today_already else R.string.task_done_today))
                     }
                 }
+                OutlinedButton(onClick = onRecord) { Text(stringResource(R.string.task_record_details)) }
             }
-        },
-        trailingContent = {
-            TextButton(onClick = onRecord) { Text(stringResource(R.string.action_record)) }
-        },
-    ) {
-        Text(task.name)
+        }
     }
 }
 

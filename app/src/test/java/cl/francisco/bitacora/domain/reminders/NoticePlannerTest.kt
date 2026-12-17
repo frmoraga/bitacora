@@ -6,6 +6,7 @@ import cl.francisco.bitacora.domain.model.Item
 import cl.francisco.bitacora.domain.model.Reminder
 import cl.francisco.bitacora.domain.model.ReminderSource
 import cl.francisco.bitacora.domain.model.ReminderState
+import cl.francisco.bitacora.domain.model.Task
 import cl.francisco.bitacora.domain.schedule.EffectiveDue
 import cl.francisco.bitacora.domain.schedule.ReminderStatus
 import cl.francisco.bitacora.domain.schedule.UpcomingReminder
@@ -34,6 +35,7 @@ class NoticePlannerTest {
         source: ReminderSource = ReminderSource.AUTO,
         archived: Boolean = false,
         effectiveDate: LocalDate? = due,
+        repeatOverdue: Boolean = true,
     ): NoticeType? {
         val reminder = Reminder(
             id = 1,
@@ -51,7 +53,7 @@ class NoticePlannerTest {
             reminder = reminder,
             item = Item(id = 1, categoryId = 1, name = "Auto", archived = archived),
             category = Category(id = 1, name = "Vehículos", emoji = "🚗"),
-            task = null,
+            task = Task(id = 1, itemId = 1, name = "Cambio de aceite", advanceDays = advanceDays, repeatOverdue = repeatOverdue),
             due = EffectiveDue(date = effectiveDate),
             status = ReminderStatus.of(effectiveDate, d(today), advanceDays),
         )
@@ -59,6 +61,20 @@ class NoticePlannerTest {
         assertTrue(notices.size <= 1)
         return notices.singleOrNull()?.type
     }
+
+    @Test
+    fun `a task that should not notify again stops after the overdue notice`() {
+        // Phase 12, "Si se me pasa: no volver a avisar": the notice when it becomes overdue still comes.
+        assertEquals(NoticeType.OVERDUE, plan("13-12-2026", lastNotified = "03-12-2026", repeatOverdue = false))
+        assertNull(plan("17-12-2026", lastNotified = "10-12-2026", repeatOverdue = false))
+        assertNull(plan("30-12-2026", lastNotified = "10-12-2026", repeatOverdue = false))
+    }
+
+    @Test
+    fun `manual reminders of that task keep the repetition from Settings`() = assertEquals(
+        NoticeType.OVERDUE,
+        plan("17-12-2026", lastNotified = "10-12-2026", source = ReminderSource.MANUAL, repeatOverdue = false),
+    )
 
     @Test
     fun `02-12 without notices - nothing yet`() = assertNull(plan("02-12-2026"))

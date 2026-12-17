@@ -92,7 +92,7 @@ class UpcomingFlowTest {
         }
 
         // The detail shows the repetition and the next date.
-        compose.waitForText("Cada 6 meses")
+        compose.waitForText("Cada 6 meses", substring = true)
         compose.onNodeWithContentDescription(text(R.string.action_back)).performClick()
         compose.onNodeWithText(text(R.string.tab_upcoming)).performClick()
 

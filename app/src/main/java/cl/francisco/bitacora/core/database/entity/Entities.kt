@@ -76,6 +76,7 @@ data class TaskEntity(
     @ColumnInfo(name = "meter_interval") val meterInterval: Long?,
     @ColumnInfo(name = "advance_days") val advanceDays: Int,
     @ColumnInfo(name = "reminders_enabled", defaultValue = "1") val remindersEnabled: Boolean,
+    @ColumnInfo(name = "repeat_overdue", defaultValue = "1") val repeatOverdue: Boolean,
     @ColumnInfo(name = "created_at") val createdAt: Instant,
     @ColumnInfo(name = "updated_at") val updatedAt: Instant,
 )

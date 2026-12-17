@@ -97,7 +97,7 @@ class NotificationFlowTest {
     @Test
     fun `tapping a notice opens its item`() {
         launch(DeepLinks.item(itemId)).use {
-            compose.waitForText("Cada 6 meses")
+            compose.waitForText("Cada 6 meses", substring = true)
             // Item detail: the name is in the top bar and in the header.
             compose.onAllNodesWithText("Filtro de ducha").assertCountEquals(2)
         }

@@ -13,6 +13,8 @@ data class Task(
     val recurrence: Recurrence = Recurrence.NONE,
     val advanceDays: Int,
     val remindersEnabled: Boolean = true,
+    /** "Si se me pasa": false stops the repeated overdue notices of its automatic reminder (SPEC §5.8). */
+    val repeatOverdue: Boolean = true,
     val createdAt: Instant = Instant.EPOCH,
     val updatedAt: Instant = Instant.EPOCH,
 ) {

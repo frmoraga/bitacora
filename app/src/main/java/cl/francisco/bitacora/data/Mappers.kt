@@ -76,6 +76,7 @@ internal fun TaskEntity.toDomain(): Task {
         recurrence = Recurrence(time = time, meter = meterInterval),
         advanceDays = advanceDays,
         remindersEnabled = remindersEnabled,
+        repeatOverdue = repeatOverdue,
         createdAt = createdAt,
         updatedAt = updatedAt,
     )
@@ -91,6 +92,7 @@ internal fun Task.toEntity(createdAt: Instant, updatedAt: Instant) = TaskEntity(
     meterInterval = recurrence.meter,
     advanceDays = advanceDays,
     remindersEnabled = remindersEnabled,
+    repeatOverdue = repeatOverdue,
     createdAt = createdAt,
     updatedAt = updatedAt,
 )

@@ -88,18 +88,18 @@ Reglas que amarran el modelo:
 
 ## 4. Requisitos funcionales
 
-La v1 cubre 33 requisitos en diez áreas. Cada uno está escrito para poder verificarlo tal cual, sin interpretación.
+La app cubre 34 requisitos en diez áreas (la v1 tenía 33; RF-34 llegó en la fase 12). Cada uno está escrito para poder verificarlo tal cual, sin interpretación.
 
 ### Elementos
 
 - **RF-01 Crear y editar elementos.** Nombre (obligatorio, máximo 60 caracteres), categoría (obligatoria), emoji (por defecto el de la categoría), notas y contador opcional con unidad: km, horas o texto libre de hasta 10 caracteres. La unidad no se puede cambiar si ya hay lecturas.
-- **RF-02 Crear desde plantilla.** Elegir una plantilla (sección 13) crea el elemento con sus actividades e intervalos y abre "Punto de partida": por cada actividad que se repite pregunta cuándo fue la última vez, y a cuántos km si aplica. Cada respuesta crea un registro con detalle "Registro inicial". En los documentos pregunta cuándo vencen y crea un recordatorio manual (sección 13). Todo es opcional.
+- **RF-02 Crear desde plantilla.** Elegir una plantilla (sección 13) crea el elemento con sus actividades e intervalos y abre "Punto de partida": por cada actividad que se repite pregunta cuándo fue la última vez, y a cuántos km si aplica. Cada respuesta crea un registro con detalle "Registro inicial". En los documentos pregunta cuándo vencen y crea un recordatorio manual (sección 13). Antes de guardar, "Cambiar" permite ajustar la repetición y el aviso anticipado de cada actividad (por ejemplo, cada 8 meses en vez de 3). Todo es opcional.
 - **RF-03 Archivar y eliminar.** Archivar oculta el elemento y silencia sus recordatorios sin borrar el historial; desarchivar los reactiva. Eliminar pide confirmación indicando cuántos registros y adjuntos se borran, y borra también los archivos.
 - **RF-04 Lista de elementos.** Agrupada por categoría y con búsqueda por nombre. Cada fila muestra la última actividad ("Cambio de filtro · hace 4 meses") y el próximo vencimiento con su estado.
 
 ### Actividades
 
-- **RF-05 Crear y editar actividades.** Nombre único dentro del elemento, sin distinguir mayúsculas ni tildes. Repetición opcional por tiempo (cada N días, semanas, meses o años) y, si el elemento tiene contador, por cantidad (cada N km). Aviso anticipado de 0, 1, 3, 7, 14 o 30 días. Interruptor "Recordarme".
+- **RF-05 Crear y editar actividades.** Nombre único dentro del elemento, sin distinguir mayúsculas ni tildes. Repetición opcional por tiempo (cada N días, semanas, meses o años) y, si el elemento tiene contador, por cantidad (cada N km). Aviso anticipado de 0, 1, 3, 7, 14 o 30 días. Interruptor "Recordarme" y opción "Si se me pasa": volver a avisar cada tantos días (el valor de Ajustes) o no volver a avisar. El formulario resume en una frase cuándo avisará (sección 9).
 - **RF-06 Eliminar o combinar.** Una actividad sin registros se elimina con confirmación. Con registros, se ofrece combinarla con otra del mismo elemento: se mueven sus registros y recordatorios, y luego se elimina.
 
 ### Registros
@@ -112,6 +112,7 @@ La v1 cubre 33 requisitos en diez áreas. Cada uno está escrito para poder veri
   - Si la actividad tiene recordatorios manuales pendientes, ofrece marcarlos como hechos, con las casillas marcadas por defecto.
 - **RF-10 Editar y eliminar registros.** Cualquier cambio recalcula al instante el recordatorio automático de la actividad (5.5). Eliminar borra también sus adjuntos y su lectura de contador.
 - **RF-11 Detalle de registro.** Todos los campos, miniaturas de adjuntos, editar, eliminar y compartir como texto.
+- **RF-34 Lo hice hoy.** En el detalle del elemento, cada actividad que se repite tiene el botón "Lo hice hoy": crea un registro con fecha de hoy y sin más datos, recalcula la próxima fecha y ofrece "Deshacer" por unos segundos. Las que se repiten por km solo ofrecen "Registrar…", porque necesitan la lectura.
 
 ### Recordatorios
 
@@ -241,6 +242,8 @@ Si el teléfono estuvo apagado el día de un aviso, la siguiente revisión lo re
 6. `today > d` y (`L` nulo o `L < d`): aviso "vencido". Recupera un aviso perdido.
 7. `today > d`, `r > 0` y `today − L ≥ r`: aviso "vencido".
 
+`r` sale de Ajustes, salvo en el recordatorio automático de una actividad con "Si se me pasa: no volver a avisar" (`tasks.repeat_overdue` falso), donde vale 0. Los recordatorios manuales siempre usan el de Ajustes.
+
 Al publicar se guarda `lastNotifiedOn = today`. Si el teléfono estuvo apagado varios días, sale un solo aviso y no uno por cada día perdido. Los recordatorios con hora suman un aviso a la hora exacta (5.11).
 
 ### 5.9 Validaciones
@@ -282,7 +285,7 @@ Ejemplo: hora al dentista el 05-12-2026 a las 15:30, con aviso anticipado de 1 d
 
 ## 6. Modelo de datos
 
-Siete tablas en SQLite con Room, versión 1 y esquema exportado para migraciones futuras. Los ajustes van aparte, en DataStore.
+Siete tablas en SQLite con Room, versión 2 y esquema exportado. La versión 2 (fase 12) agrega `tasks.repeat_overdue` con una `AutoMigration` de 1 a 2. Los ajustes van aparte, en DataStore.
 
 Convenciones:
 
@@ -332,6 +335,7 @@ Semilla al crear la base (`RoomDatabase.Callback.onCreate`): las categorías sug
 | meter\_interval | INTEGER nulo | Mayor que 0 |
 | advance\_days | INTEGER | Al crear, el valor por defecto de Ajustes |
 | reminders\_enabled | BOOLEAN | `true` por defecto |
+| repeat\_overdue | BOOLEAN | `true` por defecto. Falso: el recordatorio automático vencido no se repite cada `r` días (5.8) |
 | created\_at, updated\_at | Instant |  |
 
 Una actividad se repite si tiene `interval_value` o `meter_interval`, y genera recordatorio si además `reminders_enabled` es verdadero.
@@ -582,7 +586,8 @@ Ajustes (avisos, privacidad, categorías y respaldo) no aparece en el mapa: se a
 
 - Encabezado con emoji, nombre, categoría y notas. Con contador: "45.400 km · actualizado hace 12 días · \~30 km/día" y el botón "Actualizar km".
 - Gasto: "Este año $87.000 · Total $312.000", oculto si no hay costos.
-- Actividades que se repiten, cada una con su repetición ("Cada 6 meses o 10.000 km"), último registro, próximo vencimiento, estado y botón "Registrar". Las que no se repiten van en "Otras actividades", colapsado.
+- Actividades que se repiten, cada una en una tarjeta: nombre con un lápiz para editarla, repetición y aviso ("Cada 3 meses · aviso 7 días antes"), la última vez, la próxima con su estado y los botones "Lo hice hoy" (RF-34) y "Registrar…" (el formulario completo). Si ya se anotó hoy, el botón dice "Hecho hoy" y queda desactivado. Las que no se repiten van en "Otras actividades", colapsado.
+- Mientras el elemento no tiene registros y tiene actividades que se repiten, una línea explica cómo funciona: "Anota cada vez que lo hagas y te aviso cuando toque de nuevo".
 - Recordatorios manuales pendientes, si hay.
 - Historial del elemento, más nuevo primero, con chips por actividad.
 - Botón flotante "Registrar". Menú: Editar, Nueva actividad, Nuevo recordatorio, Archivar y Eliminar.
@@ -590,7 +595,8 @@ Ajustes (avisos, privacidad, categorías y respaldo) no aparece en el mapa: se a
 ### Formularios
 
 - **Elemento**: campos de RF-01. "Desde plantilla" lleva a la lista de plantillas y luego a Punto de partida (RF-02). Bajo el emoji, una fila de emojis sugeridos para elegir con un toque.
-- **Actividad**: campos de RF-05.
+- **Punto de partida**: nombre, categoría y, por cada actividad, su repetición con el botón "Cambiar", que abre ahí mismo "Cada [N] [unidad]", los km si aplica y el aviso anticipado.
+- **Actividad**: campos de RF-05 en dos bloques, Repetición y Avisos. Avisos junta "Recordarme", el aviso anticipado y "Si se me pasa", y termina con una frase que dice cuándo avisará: "Te avisaré el 12-03-2027 (7 días antes) y el 19-03-2027, el día que toca, a las 09:00. Si se te pasa, te volveré a avisar cada 7 días hasta que lo anotes." Sin registros, la frase parte de "Si lo haces hoy…"; por km, dice que avisará según el ritmo de uso.
 - **Registro**: actividad, fecha, detalle, resultado, lugar, costo, km, adjuntos y próximo recordatorio, en ese orden. Botón Guardar fijo abajo. Salir con cambios sin guardar pide confirmar.
 - **Recordatorio manual**: campos de RF-12.
 
@@ -679,6 +685,7 @@ bitacora-2026-11-19.zip
 ```
 
 - Los DTOs son independientes de las entidades de Room, para que un cambio de esquema no rompa respaldos viejos. Fechas e instantes van en ISO-8601.
+- Un campo nuevo es opcional y con valor por defecto: un respaldo anterior a la fase 12 no trae `repeatOverdue` y se importa como verdadero, sin subir `formatVersion`.
 - Flujo: Ajustes → Exportar → `CreateDocument("application/zip")` con nombre sugerido → `ZipOutputStream` en segundo plano → se guarda `last_backup_at`. El selector del sistema permite elegir Google Drive como destino.
 - La pantalla advierte que el archivo no va cifrado y que contiene datos de salud.
 
@@ -860,7 +867,7 @@ Casos de `NoticePlanner` con vencimiento el 10-12-2026, aviso anticipado de 7 d�
 
 ## 15. Plan por fases
 
-Doce fases cortas, de la 0 a la 11. Cada una deja la app compilando, con tests en verde y algo que puedes probar en el teléfono; no se pasa a la siguiente sin tu OK.
+Trece fases cortas, de la 0 a la 12. Cada una deja la app compilando, con tests en verde y algo que puedes probar en el teléfono; no se pasa a la siguiente sin tu OK.
 
 - **Fase 0. Base del proyecto.** Version catalog, Hilt, Room vacía, Navigation, tema Material 3, `TimeProvider`, estructura de paquetes, `CLAUDE.md`, manifest sin internet, `MainActivity` como `FragmentActivity` y edge-to-edge.
   - Terminado: la app abre con las tres pestañas vacías, y build y lint están en verde.
@@ -886,6 +893,8 @@ Doce fases cortas, de la 0 a la 11. Cada una deja la app compilando, con tests e
   - Terminado: el widget muestra los mismos 3 vencimientos que Próximos y oculta los de Salud.
 - **Fase 11. Categorías y plantillas.** Categorías y catálogo de la sección 13, "Sugeridas" en Categorías, crear la categoría de una plantilla desde Punto de partida, emojis sugeridos, buscador de plantillas y chips solo con las categorías en uso.
   - Terminado: "Jardín y plantas" se agrega desde Sugeridas en una app ya instalada, y la plantilla "Pasto" crea su categoría si no existe.
+- **Fase 12. Más intuitiva.** Tarjetas de actividad en el detalle con "Lo hice hoy" y "Deshacer", repetición y aviso editables en Punto de partida, formulario de actividad con la frase de cuándo avisa y la opción "Si se me pasa", y la línea que explica cómo funciona un elemento sin registros.
+  - Terminado: en "Aire acondicionado" la limpieza de filtros se cambia a cada 8 meses desde Punto de partida, se anota con "Lo hice hoy" y el formulario de la actividad dice exactamente cuándo avisará.
 
 Para instalar el build release necesitas una keystore propia, guardada fuera del repositorio. Para uso personal basta con el build debug.
 
@@ -1004,6 +1013,15 @@ Vacíos de la spec resueltos al implementar, con sentido común (20-11-2026). Ma
 | Emojis sugeridos | Una fila desplazable bajo el campo de emoji, en el formulario de elemento y en el de categoría. Tocar uno lo pone en el campo, que sigue aceptando cualquier emoji. Son emojis antiguos, para que se vean también en Android 8 |
 | Buscador de plantillas | Busca sin tildes en el nombre de la plantilla, su categoría y sus actividades. "Elemento en blanco" queda siempre arriba |
 | Seguro, suscripción y gimnasio | Preguntan "¿Cuándo fue la última vez?" (la última renovación) y se repiten cada año. Los documentos de identidad preguntan "¿Cuándo vence?", porque su plazo cambia de una renovación a otra |
+| "Lo hice hoy" (fase 12) | Crea un registro con fecha de hoy, sin detalle ni costo, con `SaveEntry` (misma transacción y recálculo que el formulario). No marca los recordatorios manuales de la actividad: para eso está "Registrar…". "Deshacer" lo borra con `DeleteEntry`, que vuelve a calcular la próxima fecha desde el registro anterior. Si deja un recordatorio, pide el permiso de notificaciones igual que el formulario |
+| "Lo hice hoy" en actividades por km | Si la actividad se repite por km y el elemento tiene contador, la tarjeta solo ofrece "Registrar…": sin la lectura, la proyección por km no avanza |
+| "Hecho hoy" | Si la actividad ya tiene un registro con fecha de hoy, el botón se ve desactivado como "Hecho hoy", para evitar registros dobles por un toque repetido. "Registrar…" sigue disponible |
+| Editar una actividad desde el detalle | El lápiz de la tarjeta abre el formulario de actividad. La tarjeta entera ya no es un botón, para no confundirlo con "Lo hice hoy". Las "Otras actividades" siguen abriéndose al tocar la fila |
+| "Si se me pasa" por actividad | Columna `tasks.repeat_overdue`, verdadera por defecto. Apagada, el recordatorio automático avisa al vencer (y recupera un aviso perdido, regla 6 de 5.8) pero no repite cada `r` días. Los recordatorios manuales siguen el ajuste global. Si en Ajustes está "No repetir", la opción se ve desactivada con esa explicación |
+| Frase "Te avisaré…" del formulario de actividad | La calcula `NoticePreview` (dominio puro, con tests). Parte del último registro de la actividad o, si no tiene, de hoy ("Si lo haces hoy…"). Da la fecha del aviso anticipado y la del día que toca, con la hora de Ajustes; si esa fecha ya pasó, dice desde cuándo está vencida. Por km no da fechas, porque dependen del ritmo de uso. Con tiempo y km, la fecha es la del tiempo y agrega "o antes, si llegas primero a los km" |
+| "Cambiar" en Punto de partida | Despliega los valores de la repetición que trae la plantilla (no agrega ni quita tiempo o km) y el aviso anticipado; lo demás se ajusta después en la actividad. En los documentos solo cambia el aviso anticipado. Un intervalo vacío o fuera de 1 a 999 (o km en 0) marca la actividad con error y no guarda. Los cambios se guardan en el borrador por nombre de actividad |
+| Línea de ayuda del detalle | Se muestra sobre las actividades mientras el elemento no tiene ningún registro y tiene al menos una actividad que se repite. Desaparece con el primer registro |
+| Esquema versión 2 | `AutoMigration` de 1 a 2 que agrega `repeat_overdue` con valor por defecto 1. Un test crea una base versión 1 con el esquema exportado (`app/schemas/…/1.json`), la abre con la app y comprueba la columna |
 
 ### Ideas para después
 

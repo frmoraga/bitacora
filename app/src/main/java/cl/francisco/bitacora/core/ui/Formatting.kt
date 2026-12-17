@@ -117,6 +117,25 @@ fun Resources.recurrenceText(recurrence: Recurrence, meterUnit: String?): String
     }
 }
 
+/**
+ * "Cada 3 meses · aviso 7 días antes" (item detail and Punto de partida). Null if it does not
+ * repeat.
+ */
+fun Resources.taskScheduleText(
+    recurrence: Recurrence,
+    meterUnit: String?,
+    advanceDays: Int,
+    remindersEnabled: Boolean = true,
+): String? {
+    val every = recurrenceText(recurrence, meterUnit) ?: return null
+    val notice = when {
+        !remindersEnabled -> getString(R.string.task_card_no_notices)
+        advanceDays == 0 -> getString(R.string.task_card_advance_same_day)
+        else -> plural(R.plurals.task_card_advance, advanceDays)
+    }
+    return getString(R.string.format_two_parts, every, notice)
+}
+
 /** "45.400 km". */
 fun Resources.meterText(value: Long, unit: String?): String =
     if (unit.isNullOrBlank()) BitacoraFormats.number(value) else getString(R.string.format_meter, BitacoraFormats.number(value), unit)
@@ -260,6 +279,10 @@ fun dueTextOf(date: LocalDate, time: LocalTime?, today: LocalDate): String = Loc
 @Composable
 fun recurrenceTextOf(recurrence: Recurrence, meterUnit: String?): String? =
     LocalResources.current.recurrenceText(recurrence, meterUnit)
+
+@Composable
+fun taskScheduleTextOf(recurrence: Recurrence, meterUnit: String?, advanceDays: Int, remindersEnabled: Boolean = true): String? =
+    LocalResources.current.taskScheduleText(recurrence, meterUnit, advanceDays, remindersEnabled)
 
 @Composable
 fun statusLabelOf(status: ReminderStatus): String = LocalResources.current.statusLabel(status)

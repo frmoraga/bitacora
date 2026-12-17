@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -40,16 +43,18 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.francisco.bitacora.R
+import cl.francisco.bitacora.core.ui.components.AdvanceDaysPicker
 import cl.francisco.bitacora.core.ui.components.CenteredMessage
 import cl.francisco.bitacora.core.ui.components.DateBounds
 import cl.francisco.bitacora.core.ui.components.DatePickerField
 import cl.francisco.bitacora.core.ui.components.DiscardChangesDialog
 import cl.francisco.bitacora.core.ui.components.FormSaveBar
 import cl.francisco.bitacora.core.ui.components.GroupedNumberField
+import cl.francisco.bitacora.core.ui.components.TimeIntervalFields
 import cl.francisco.bitacora.core.ui.components.twoLineTopBarHeight
 import cl.francisco.bitacora.core.ui.dateWithRelativeText
 import cl.francisco.bitacora.core.ui.meterFieldLabelOf
-import cl.francisco.bitacora.core.ui.recurrenceTextOf
+import cl.francisco.bitacora.core.ui.taskScheduleTextOf
 import cl.francisco.bitacora.core.ui.theme.BitacoraTheme
 import cl.francisco.bitacora.domain.model.Category
 import cl.francisco.bitacora.domain.model.CategorySuggestion
@@ -72,6 +77,10 @@ data class StartingPointActions(
     val onDateChange: (taskName: String, date: LocalDate?) -> Unit = { _, _ -> },
     val onMeterChange: (taskName: String, value: String) -> Unit = { _, _ -> },
     val onCurrentMeterChange: (String) -> Unit = {},
+    val onIntervalValueChange: (taskName: String, value: String) -> Unit = { _, _ -> },
+    val onIntervalUnitChange: (taskName: String, unit: IntervalUnit) -> Unit = { _, _ -> },
+    val onMeterIntervalChange: (taskName: String, value: String) -> Unit = { _, _ -> },
+    val onAdvanceDaysChange: (taskName: String, days: Int) -> Unit = { _, _ -> },
     val onSave: () -> Unit = {},
 )
 
@@ -94,6 +103,10 @@ fun StartingPointRoute(
             onDateChange = viewModel::onDateChange,
             onMeterChange = viewModel::onMeterChange,
             onCurrentMeterChange = viewModel::onCurrentMeterChange,
+            onIntervalValueChange = viewModel::onIntervalValueChange,
+            onIntervalUnitChange = viewModel::onIntervalUnitChange,
+            onMeterIntervalChange = viewModel::onMeterIntervalChange,
+            onAdvanceDaysChange = viewModel::onAdvanceDaysChange,
             onSave = viewModel::onSave,
         ),
     )
@@ -239,7 +252,7 @@ private fun NameAndCategory(state: StartingPointUiState, fields: StartingPointFi
     }
 }
 
-/** One task: its repetition and the optional answer (with the meter when it repeats by it). */
+/** One task: its repetition (with "Cambiar") and the optional answer, with the meter when it repeats by it. */
 @Composable
 private fun TaskQuestion(
     state: StartingPointUiState,
@@ -252,15 +265,36 @@ private fun TaskQuestion(
     val expiry = template.question == StartingQuestion.EXPIRY
     val wrong = task.name in state.wrongTasks
     val meter = fields.meters[task.name].orEmpty()
+    val advanceDays = task.advanceDays ?: state.defaultAdvanceDays
+    var open by rememberSaveable(task.name) { mutableStateOf(false) }
+    // A wrong repetition stays open until it is fixed.
+    val showChange = open || task.name in state.wrongRepetitions
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(text = task.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-            val about = when {
-                expiry -> task.advanceDays?.let { stringResource(R.string.starting_point_expiry_hint, it) }
-                else -> recurrenceTextOf(task.recurrence, template.meterUnit) ?: stringResource(R.string.starting_point_no_repeat)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val about = when {
+                    expiry -> stringResource(R.string.starting_point_expiry_hint, advanceDays)
+                    else -> taskScheduleTextOf(task.recurrence, template.meterUnit, advanceDays)
+                        ?: stringResource(R.string.starting_point_no_repeat)
+                }
+                if (showChange) {
+                    Spacer(Modifier.weight(1f))
+                } else {
+                    Text(
+                        text = about,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                TextButton(onClick = { open = !showChange }) {
+                    Text(stringResource(if (showChange) R.string.starting_point_change_done else R.string.starting_point_change))
+                }
             }
-            about?.let {
-                Text(text = it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (showChange) {
+                val change = fields.changes[task.name] ?: TaskChange.from(task, state.defaultAdvanceDays)
+                TaskChangeFields(state, template, task, change, actions)
             }
             DatePickerField(
                 label = stringResource(if (expiry) R.string.starting_point_expiry else R.string.starting_point_last_time),
@@ -293,7 +327,50 @@ private fun TaskQuestion(
     }
 }
 
+/** "Cambiar": the values of the template's repetition and the advance notice. */
+@Composable
+private fun TaskChangeFields(
+    state: StartingPointUiState,
+    template: ItemTemplate,
+    task: TemplateTask,
+    change: TaskChange,
+    actions: StartingPointActions,
+) {
+    val wrong = task.name in state.wrongRepetitions
+    if (template.question != StartingQuestion.EXPIRY) {
+        if (task.recurrence.time != null) {
+            TimeIntervalFields(
+                value = change.intervalValue,
+                unit = change.intervalUnit,
+                onValueChange = { actions.onIntervalValueChange(task.name, it) },
+                onUnitChange = { actions.onIntervalUnitChange(task.name, it) },
+                isError = wrong && change.intervalValue.toIntOrNull() !in TimeInterval.VALID_RANGE,
+            )
+        }
+        val unit = template.meterUnit
+        if (unit != null && task.recurrence.meter != null) {
+            val meterError = wrong && (change.meterInterval.toLongOrNull() ?: 0) <= 0
+            GroupedNumberField(
+                value = change.meterInterval,
+                onValueChange = { actions.onMeterIntervalChange(task.name, it) },
+                label = stringResource(R.string.repeat_every),
+                maxDigits = MAX_METER_INTERVAL_DIGITS,
+                suffix = unit,
+                isError = meterError,
+                supportingText = if (meterError) stringResource(R.string.error_meter_interval) else null,
+            )
+        }
+    }
+    AdvanceDaysPicker(selected = change.advanceDays, onSelect = { actions.onAdvanceDaysChange(task.name, it) })
+    Text(
+        text = stringResource(R.string.starting_point_change_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
 private const val MAX_METER_DIGITS = 9
+private const val MAX_METER_INTERVAL_DIGITS = 7
 
 @Preview(showBackground = true, heightDp = 1200)
 @Composable

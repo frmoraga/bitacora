@@ -5,6 +5,9 @@ import androidx.navigation.testing.invoke
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cl.francisco.bitacora.core.templates.CategoryCatalog
 import cl.francisco.bitacora.core.templates.TemplateCatalog
+import cl.francisco.bitacora.domain.model.IntervalUnit
+import cl.francisco.bitacora.domain.model.Recurrence
+import cl.francisco.bitacora.domain.model.TimeInterval
 import cl.francisco.bitacora.domain.usecase.StartingPointError
 import cl.francisco.bitacora.navigation.StartingPointDestination
 import cl.francisco.bitacora.navigation.TemplatePickerDestination
@@ -44,7 +47,54 @@ class TemplateViewModelsTest {
     fun tearDown() = app.close()
 
     private fun startingPoint(handle: SavedStateHandle) =
-        StartingPointViewModel(handle, catalog, app.categories, app.createFromTemplate, app.permissionRequester, app.time)
+        StartingPointViewModel(handle, catalog, app.categories, app.createFromTemplate, app.permissionRequester, app.time, app.settings)
+
+    @Test
+    fun `Cambiar changes the repetition and the notice of a task before creating it`() = runTest {
+        val handle = SavedStateHandle(route = StartingPointDestination("air_conditioner"))
+        val vm = startingPoint(handle)
+        vm.uiState.first { it.fields != null }
+        vm.onIntervalValueChange("Limpieza de filtros", "8")
+        vm.onAdvanceDaysChange("Limpieza de filtros", 14)
+
+        val changed = vm.uiState.first { it.fields?.changes?.isNotEmpty() == true }
+        val cleaning = changed.template!!.tasks.first { it.name == "Limpieza de filtros" }
+        assertEquals(Recurrence(TimeInterval(8, IntervalUnit.MONTHS)), cleaning.recurrence)
+        assertTrue(changed.hasChanges)
+        // The changes are part of the draft.
+        val restored = startingPoint(handle.afterProcessDeath()).uiState.first { it.fields != null }
+        assertEquals("8", restored.fields!!.changes.getValue("Limpieza de filtros").intervalValue)
+
+        vm.onSave()
+        val created = requireNotNull(vm.uiState.first { it.createdItemId != null }.createdItemId)
+        val task = requireNotNull(app.tasks.findByName(created, "Limpieza de filtros"))
+        assertEquals(Recurrence(TimeInterval(8, IntervalUnit.MONTHS)), task.recurrence)
+        assertEquals(14, task.advanceDays)
+        // The other task keeps the template's values.
+        val maintenance = requireNotNull(app.tasks.findByName(created, "Mantención técnica"))
+        assertEquals(Recurrence(TimeInterval(12, IntervalUnit.MONTHS)), maintenance.recurrence)
+    }
+
+    @Test
+    fun `a changed repetition left empty marks that task`() = runTest {
+        val vm = startingPoint(carHandle())
+        vm.uiState.first { it.fields != null }
+        vm.onIntervalValueChange("Cambio de aceite y filtro", "")
+        vm.onMeterIntervalChange("Cambio de aceite y filtro", "15.000")
+        vm.onSave()
+        val invalid = vm.uiState.first { it.errors.isNotEmpty() }
+        assertEquals(setOf(StartingPointError.INVALID_REPETITION), invalid.errors)
+        assertEquals(setOf("Cambio de aceite y filtro"), invalid.wrongRepetitions)
+        assertTrue(invalid.wrongTasks.isEmpty())
+
+        vm.onIntervalValueChange("Cambio de aceite y filtro", "12")
+        assertTrue(vm.uiState.first { it.wrongRepetitions.isEmpty() }.errors.isEmpty())
+        vm.onSave()
+        val created = requireNotNull(vm.uiState.first { it.createdItemId != null }.createdItemId)
+        val oil = requireNotNull(app.tasks.findByName(created, "Cambio de aceite y filtro"))
+        assertEquals(Recurrence(TimeInterval(12, IntervalUnit.MONTHS), 15_000), oil.recurrence)
+        assertEquals(14, oil.advanceDays)
+    }
 
     private fun carHandle() = SavedStateHandle(route = StartingPointDestination(TemplateCatalog.CAR))
 

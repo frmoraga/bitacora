@@ -9,10 +9,16 @@ import cl.francisco.bitacora.core.templates.TemplateCatalog
 import cl.francisco.bitacora.core.time.TimeProvider
 import cl.francisco.bitacora.core.ui.SavedDraft
 import cl.francisco.bitacora.domain.model.Category
+import cl.francisco.bitacora.domain.model.AppSettings
 import cl.francisco.bitacora.domain.model.CategorySuggestion
+import cl.francisco.bitacora.domain.model.IntervalUnit
 import cl.francisco.bitacora.domain.model.Item
 import cl.francisco.bitacora.domain.model.ItemTemplate
+import cl.francisco.bitacora.domain.model.Recurrence
+import cl.francisco.bitacora.domain.model.TemplateTask
+import cl.francisco.bitacora.domain.model.TimeInterval
 import cl.francisco.bitacora.domain.repository.CategoryRepository
+import cl.francisco.bitacora.domain.repository.SettingsRepository
 import cl.francisco.bitacora.domain.usecase.CreateFromTemplate
 import cl.francisco.bitacora.domain.usecase.CreateFromTemplateResult
 import cl.francisco.bitacora.domain.usecase.StartingPointAnswer
@@ -43,13 +49,49 @@ data class StartingPointFields(
     /** Digits only. */
     val meters: Map<String, String> = emptyMap(),
     val currentMeter: String = "",
+    /** Repetitions changed with "Cambiar", by task name. */
+    val changes: Map<String, TaskChange> = emptyMap(),
 ) {
     fun date(taskName: String): LocalDate? = dates[taskName]?.let(LocalDate::ofEpochDay)
+
+    /** The template with the changed repetitions applied: what gets created. */
+    fun applyTo(template: ItemTemplate): ItemTemplate =
+        template.copy(tasks = template.tasks.map { task -> changes[task.name]?.applyTo(task) ?: task })
+}
+
+/**
+ * A template task's repetition as typed in "Cambiar": only the values of what the template
+ * already has (time, meter) change, plus the advance notice. Numbers stay as typed text.
+ */
+@Serializable
+data class TaskChange(
+    val intervalValue: String = "",
+    val intervalUnit: IntervalUnit = IntervalUnit.MONTHS,
+    val meterInterval: String = "",
+    val advanceDays: Int,
+) {
+    fun applyTo(task: TemplateTask): TemplateTask = task.copy(
+        recurrence = Recurrence(
+            time = task.recurrence.time?.let { TimeInterval(intervalValue.toIntOrNull() ?: 0, intervalUnit) },
+            meter = task.recurrence.meter?.let { meterInterval.toLongOrNull() ?: 0 },
+        ),
+        advanceDays = advanceDays,
+    )
+
+    companion object {
+        /** The template's values, before any change. */
+        fun from(task: TemplateTask, defaultAdvanceDays: Int) = TaskChange(
+            intervalValue = task.recurrence.time?.value?.toString().orEmpty(),
+            intervalUnit = task.recurrence.time?.unit ?: IntervalUnit.MONTHS,
+            meterInterval = task.recurrence.meter?.toString().orEmpty(),
+            advanceDays = task.advanceDays ?: defaultAdvanceDays,
+        )
+    }
 }
 
 data class StartingPointUiState(
     val loading: Boolean = true,
-    /** Null once loaded means the template does not exist. */
+    /** Null once loaded means the template does not exist. With the changed repetitions applied. */
     val template: ItemTemplate? = null,
     val categories: List<Category> = emptyList(),
     /** The template's category when the user does not have it: offered as "(nueva)". */
@@ -58,6 +100,10 @@ data class StartingPointUiState(
     val errors: Set<StartingPointError> = emptySet(),
     /** Answers with a problem, by task name. */
     val wrongTasks: Set<String> = emptySet(),
+    /** Tasks whose changed repetition is wrong. */
+    val wrongRepetitions: Set<String> = emptySet(),
+    /** For template tasks without their own advance notice. */
+    val defaultAdvanceDays: Int = AppSettings().defaultAdvanceDays,
     val saving: Boolean = false,
     val hasChanges: Boolean = false,
     /** Set once created: the screen opens the new item. */
@@ -74,6 +120,7 @@ class StartingPointViewModel @Inject constructor(
     private val createFromTemplate: CreateFromTemplate,
     private val permissionRequester: NotificationPermissionRequester,
     private val time: TimeProvider,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
 
     private val template = catalog.find(savedStateHandle.toRoute<StartingPointDestination>().templateId)
@@ -81,23 +128,32 @@ class StartingPointViewModel @Inject constructor(
     private val initialDraft = SavedDraft(savedStateHandle, KEY_INITIAL, StartingPointFields.serializer())
     private val fields = MutableStateFlow(fieldsDraft.get())
     private val status = MutableStateFlow(Status())
+    private val defaultAdvanceDays = MutableStateFlow(AppSettings().defaultAdvanceDays)
 
     private data class Status(
         val errors: Set<StartingPointError> = emptySet(),
         val wrongTasks: Set<String> = emptySet(),
+        val wrongRepetitions: Set<String> = emptySet(),
         val saving: Boolean = false,
         val createdItemId: Long? = null,
     )
 
-    val uiState: StateFlow<StartingPointUiState> = combine(categories.observeAll(), fields, status) { all, current, st ->
+    val uiState: StateFlow<StartingPointUiState> = combine(
+        categories.observeAll(),
+        fields,
+        status,
+        defaultAdvanceDays,
+    ) { all, current, st, advance ->
         StartingPointUiState(
             loading = template != null && current == null,
-            template = template,
+            template = template?.let { current?.applyTo(it) ?: it },
             categories = all,
             missingCategory = template?.category?.takeIf { it.isMissingFrom(all) },
             fields = current,
             errors = st.errors,
             wrongTasks = st.wrongTasks,
+            wrongRepetitions = st.wrongRepetitions,
+            defaultAdvanceDays = advance,
             saving = st.saving,
             hasChanges = current != null && current != initialDraft.get(),
             createdItemId = st.createdItemId,
@@ -108,6 +164,7 @@ class StartingPointViewModel @Inject constructor(
     init {
         // After process death the draft is already in SavedStateHandle: never reload over it.
         if (template != null && fields.value == null) viewModelScope.launch { load(template) }
+        viewModelScope.launch { defaultAdvanceDays.value = settings.current().defaultAdvanceDays }
     }
 
     /** The template's category is preselected: the existing one with its name, or a new one. */
@@ -148,6 +205,16 @@ class StartingPointViewModel @Inject constructor(
         it.copy(currentMeter = value.filter(Char::isDigit).take(MAX_METER_DIGITS))
     }
 
+    fun onIntervalValueChange(taskName: String, value: String) =
+        editChange(taskName) { it.copy(intervalValue = value.filter(Char::isDigit).take(MAX_INTERVAL_DIGITS)) }
+
+    fun onIntervalUnitChange(taskName: String, unit: IntervalUnit) = editChange(taskName) { it.copy(intervalUnit = unit) }
+
+    fun onMeterIntervalChange(taskName: String, value: String) =
+        editChange(taskName) { it.copy(meterInterval = value.filter(Char::isDigit).take(MAX_METER_INTERVAL_DIGITS)) }
+
+    fun onAdvanceDaysChange(taskName: String, days: Int) = editChange(taskName) { it.copy(advanceDays = days) }
+
     fun onSave() {
         val current = fields.value ?: return
         val chosen = template ?: return
@@ -156,7 +223,7 @@ class StartingPointViewModel @Inject constructor(
         viewModelScope.launch {
             val result = createFromTemplate(
                 StartingPointDraft(
-                    template = chosen,
+                    template = current.applyTo(chosen),
                     name = current.name,
                     categoryId = current.categoryId,
                     newCategory = chosen.category.takeIf { current.categoryId == null && current.newCategory },
@@ -174,10 +241,25 @@ class StartingPointViewModel @Inject constructor(
                     status.update { it.copy(saving = false, createdItemId = result.itemId) }
                 }
                 is CreateFromTemplateResult.Invalid -> status.update {
-                    it.copy(saving = false, errors = result.errors, wrongTasks = result.taskNames)
+                    it.copy(
+                        saving = false,
+                        errors = result.errors,
+                        wrongTasks = result.taskNames,
+                        wrongRepetitions = result.repetitionTaskNames,
+                    )
                 }
             }
         }
+    }
+
+    /** The first change of a task starts from the template's values. */
+    private fun editChange(taskName: String, transform: (TaskChange) -> TaskChange) {
+        val task = template?.tasks?.firstOrNull { it.name == taskName } ?: return
+        edit(StartingPointError.INVALID_REPETITION) { current ->
+            val change = current.changes[taskName] ?: TaskChange.from(task, defaultAdvanceDays.value)
+            current.copy(changes = current.changes + (taskName to transform(change)))
+        }
+        status.update { it.copy(wrongRepetitions = it.wrongRepetitions - taskName) }
     }
 
     private fun editTask(taskName: String, transform: (StartingPointFields) -> StartingPointFields) {
@@ -200,5 +282,7 @@ class StartingPointViewModel @Inject constructor(
         const val KEY_FIELDS = "startingPointFields"
         const val KEY_INITIAL = "startingPointInitial"
         const val MAX_METER_DIGITS = 9
+        const val MAX_INTERVAL_DIGITS = 3
+        const val MAX_METER_INTERVAL_DIGITS = 7
     }
 }

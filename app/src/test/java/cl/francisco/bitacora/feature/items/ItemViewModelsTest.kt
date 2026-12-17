@@ -3,7 +3,10 @@ package cl.francisco.bitacora.feature.items
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.testing.invoke
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import cl.francisco.bitacora.domain.model.IntervalUnit
 import cl.francisco.bitacora.domain.model.ItemDeletionSummary
+import cl.francisco.bitacora.domain.model.Recurrence
+import cl.francisco.bitacora.domain.model.TimeInterval
 import cl.francisco.bitacora.domain.usecase.EntryDraft
 import cl.francisco.bitacora.domain.usecase.ItemError
 import cl.francisco.bitacora.domain.usecase.MeterReadingDraft
@@ -60,7 +63,50 @@ class ItemViewModelsTest {
         app.deleteItem,
         app.deleteMeterReading,
         app.time,
+        app.saveEntry,
+        app.deleteEntry,
+        app.permissionRequester,
     )
+
+    @Test
+    fun `Lo hice hoy records today, moves the next date and can be undone`() = runTest {
+        val shower = app.newItem("Filtro de ducha")
+        val change = app.newTask(shower, "Cambio de filtro", Recurrence(TimeInterval(6, IntervalUnit.MONTHS)))
+        app.saveEntry(EntryDraft(itemId = shower.id, taskId = change.id, date = d("10-05-2026")))
+        val vm = detailViewModel(shower.id)
+        vm.uiState.first { it.detail?.tasks?.singleOrNull()?.autoReminder != null }
+
+        vm.onDoneToday(change.id)
+        val quick = requireNotNull(vm.uiState.first { it.quickEntry != null }.quickEntry)
+        assertEquals("Cambio de filtro", quick.taskName)
+        val done = vm.uiState.first { it.detail?.tasks?.single()?.lastEntry?.date == d("19-11-2026") }
+        assertEquals(d("19-05-2027"), done.detail!!.tasks.single().autoReminder!!.due.date)
+        assertEquals(1, app.permissionRequester.requests)
+
+        // A second tap the same day adds nothing.
+        vm.onDoneToday(change.id)
+        assertEquals(2, app.entries.countByTask(change.id))
+
+        vm.onUndoQuickEntry(quick.entryId)
+        val undone = vm.uiState.first { it.detail?.tasks?.single()?.lastEntry?.date == d("10-05-2026") }
+        assertNull(undone.quickEntry)
+        assertEquals(d("10-11-2026"), undone.detail!!.tasks.single().autoReminder!!.due.date)
+        assertEquals(1, app.entries.countByTask(change.id))
+    }
+
+    @Test
+    fun `the undo message goes away once shown`() = runTest {
+        val shower = app.newItem("Filtro de ducha")
+        val change = app.newTask(shower, "Cambio de filtro", Recurrence(TimeInterval(6, IntervalUnit.MONTHS)))
+        val vm = detailViewModel(shower.id)
+        vm.uiState.first { it.detail != null }
+
+        vm.onDoneToday(change.id)
+        vm.uiState.first { it.quickEntry != null }
+        vm.onQuickEntryShown()
+        assertNull(vm.uiState.first { it.quickEntry == null }.quickEntry)
+        assertEquals(1, app.entries.countByTask(change.id))
+    }
 
     @Test
     fun `the list groups by category, searches without accents and hides archived items`() = runTest {

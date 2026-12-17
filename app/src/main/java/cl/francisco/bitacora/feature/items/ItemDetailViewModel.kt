@@ -4,15 +4,20 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import cl.francisco.bitacora.core.notifications.NotificationPermissionRequester
 import cl.francisco.bitacora.core.time.TimeProvider
 import cl.francisco.bitacora.domain.model.Entry
 import cl.francisco.bitacora.domain.model.ItemDeletionSummary
 import cl.francisco.bitacora.domain.model.ItemDetail
 import cl.francisco.bitacora.domain.model.MeterReading
 import cl.francisco.bitacora.domain.model.Task
+import cl.francisco.bitacora.domain.usecase.DeleteEntry
 import cl.francisco.bitacora.domain.usecase.DeleteItem
 import cl.francisco.bitacora.domain.usecase.DeleteMeterReading
+import cl.francisco.bitacora.domain.usecase.EntryDraft
 import cl.francisco.bitacora.domain.usecase.ObserveItemDetail
+import cl.francisco.bitacora.domain.usecase.SaveEntry
+import cl.francisco.bitacora.domain.usecase.SaveEntryResult
 import cl.francisco.bitacora.domain.usecase.SetItemArchived
 import cl.francisco.bitacora.navigation.ItemDetailDestination
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,6 +32,9 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 data class HistoryRow(val entry: Entry, val taskName: String)
+
+/** "Lo hice hoy" was saved (RF-34): the screen offers to undo it. */
+data class QuickEntry(val entryId: Long, val taskName: String)
 
 data class ItemDetailUiState(
     val loading: Boolean = true,
@@ -43,6 +51,8 @@ data class ItemDetailUiState(
     val readingToDelete: MeterReading? = null,
     /** True after the item was deleted: the screen closes. */
     val closed: Boolean = false,
+    /** Non-null right after "Lo hice hoy", until its "Deshacer" message goes away. */
+    val quickEntry: QuickEntry? = null,
     val today: LocalDate,
 )
 
@@ -54,6 +64,9 @@ class ItemDetailViewModel @Inject constructor(
     private val deleteItem: DeleteItem,
     private val deleteMeterReading: DeleteMeterReading,
     private val time: TimeProvider,
+    private val saveEntry: SaveEntry,
+    private val deleteEntry: DeleteEntry,
+    private val permissionRequester: NotificationPermissionRequester,
 ) : ViewModel() {
 
     private val itemId = savedStateHandle.toRoute<ItemDetailDestination>().itemId
@@ -65,7 +78,11 @@ class ItemDetailViewModel @Inject constructor(
         val deleting: Boolean = false,
         val closed: Boolean = false,
         val readingToDelete: MeterReading? = null,
+        val quickEntry: QuickEntry? = null,
     )
+
+    /** Tasks whose "Lo hice hoy" is being saved: a second tap does nothing. */
+    private val quickSaving = mutableSetOf<Long>()
 
     val uiState: StateFlow<ItemDetailUiState> = combine(
         observeItemDetail(itemId),
@@ -86,6 +103,7 @@ class ItemDetailViewModel @Inject constructor(
             deletion = dialogState.deletion,
             readingToDelete = dialogState.readingToDelete,
             closed = dialogState.closed,
+            quickEntry = dialogState.quickEntry,
             today = time.today(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ItemDetailUiState(today = time.today()))
@@ -130,6 +148,37 @@ class ItemDetailViewModel @Inject constructor(
         val reading = dialog.value.readingToDelete ?: return
         dialog.update { it.copy(readingToDelete = null) }
         viewModelScope.launch { deleteMeterReading(reading.id) }
+    }
+
+    /**
+     * "Lo hice hoy" (RF-34): an entry dated today with nothing else, saved like the form does, so
+     * the next date is recalculated. Not offered (and ignored) once the task has an entry today.
+     */
+    fun onDoneToday(taskId: Long) {
+        val summary = uiState.value.detail?.tasks?.firstOrNull { it.task.id == taskId } ?: return
+        val today = time.today()
+        if (summary.lastEntry?.date == today || !quickSaving.add(taskId)) return
+        viewModelScope.launch {
+            try {
+                val result = saveEntry(EntryDraft(itemId = itemId, taskId = taskId, date = today))
+                if (result is SaveEntryResult.Saved) {
+                    if (summary.task.generatesReminder) permissionRequester.requestIfNeeded()
+                    dialog.update { it.copy(quickEntry = QuickEntry(result.entryId, summary.task.name)) }
+                }
+            } finally {
+                quickSaving.remove(taskId)
+            }
+        }
+    }
+
+    /** "Deshacer": deletes the quick entry, which brings back the previous next date. */
+    fun onUndoQuickEntry(entryId: Long) {
+        dialog.update { it.copy(quickEntry = null) }
+        viewModelScope.launch { deleteEntry(entryId) }
+    }
+
+    fun onQuickEntryShown() {
+        dialog.update { it.copy(quickEntry = null) }
     }
 
     private companion object {

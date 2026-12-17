@@ -3,11 +3,14 @@ package cl.francisco.bitacora.feature
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cl.francisco.bitacora.MainActivity
@@ -105,10 +108,21 @@ class AccessibilityFlowTest {
         compose.waitForText(text(R.string.spending_label))
         assertTouchTargets("Detalle de elemento")
 
-        // The task's own button; the floating one says the same.
-        compose.onAllNodesWithText(text(R.string.action_record))[0].performClick()
+        // The task card's "Registrar…" opens the full form.
+        // At 200 % text the card may be below the fold.
+        compose.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasText(text(R.string.task_record_details)))
+        compose.onNodeWithText(text(R.string.task_record_details)).performClick()
         compose.waitForText(text(R.string.entry_field_date))
         assertTouchTargets("Registrar")
+        compose.onNodeWithContentDescription(text(R.string.action_close)).performClick()
+
+        // The pencil of the card opens the task form, with its notices and the "Te avisaré…".
+        compose.waitForText(text(R.string.spending_label))
+        val edit = hasContentDescription(text(R.string.task_edit_named).format("Cambio de filtro"))
+        compose.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(edit)
+        compose.onNode(edit).performClick()
+        compose.waitForText(text(R.string.task_form_notices))
+        assertTouchTargets("Actividad")
         compose.onNodeWithContentDescription(text(R.string.action_close)).performClick()
 
         compose.waitForText(text(R.string.spending_label))

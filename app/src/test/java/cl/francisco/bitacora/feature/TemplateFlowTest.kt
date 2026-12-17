@@ -8,11 +8,13 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cl.francisco.bitacora.MainActivity
 import cl.francisco.bitacora.R
@@ -38,8 +40,9 @@ import org.robolectric.annotation.Config
 import javax.inject.Inject
 
 /**
- * Phase 7 is done when "medico" finds "Médico" and the Auto template is filled in under a minute
- * (SPEC §15). Today is 19-11-2026.
+ * Phase 7 is done when "medico" finds "Médico" and the Auto template is filled in under a minute;
+ * phase 12, when the air conditioner's cleaning goes to every 8 months, is done with "Lo hice hoy"
+ * and its form says when it notifies (SPEC §15). Today is 19-11-2026.
  */
 @HiltAndroidTest
 @Config(application = HiltTestApplication::class, qualifiers = "w411dp-h914dp")
@@ -93,7 +96,7 @@ class TemplateFlowTest {
 
         // The new item opens, with the km of the oil change as its first reading.
         compose.waitForText("45.400 km · actualizado hace 4 meses")
-        compose.onNodeWithText("Cada 6 meses o 10.000 km").assertExists()
+        compose.onNodeWithText("Cada 6 meses o 10.000 km · aviso 14 días antes").assertExists()
 
         compose.onNodeWithContentDescription(text(R.string.action_back)).performClick()
         compose.onNodeWithText(text(R.string.tab_upcoming)).performClick()
@@ -102,6 +105,45 @@ class TemplateFlowTest {
         compose.onNodeWithText(later).performClick()
         compose.waitForText(text(R.string.template_task_oil_change))
         compose.onNodeWithText("10-01-2027", substring = true).assertExists()
+    }
+
+    @Test
+    fun `the cleaning changed to every 8 months is done today and its form says when it notifies`() {
+        compose.onNodeWithText(text(R.string.tab_items)).performClick()
+        compose.waitForText(text(R.string.action_use_template))
+        compose.onNodeWithText(text(R.string.action_use_template)).performClick()
+        compose.waitForText(text(R.string.template_blank))
+        compose.onNode(hasSetTextAction()).performTextInput("aire")
+        compose.waitForText(text(R.string.template_air_conditioner))
+        compose.onNodeWithText(text(R.string.template_air_conditioner)).performClick()
+        compose.waitForText(text(R.string.starting_point_title))
+
+        // "Cambiar" on the first task, "Limpieza de filtros": every 8 months instead of 3.
+        compose.waitForText("Cada 3 meses · aviso 7 días antes")
+        compose.onAllNodesWithText(text(R.string.starting_point_change))[0].performClick()
+        compose.onNode(textField(text(R.string.repeat_every))).performTextReplacement("8")
+        compose.onNodeWithText(text(R.string.starting_point_change_done)).performClick()
+        compose.waitForText("Cada 8 meses · aviso 7 días antes")
+        compose.onNodeWithText(text(R.string.action_save)).performClick()
+
+        // The new item explains how it works until the first entry.
+        compose.waitForText(text(R.string.item_detail_hint))
+        compose.onNodeWithText("Cada 8 meses · aviso 7 días antes").assertExists()
+        val cleaning = text(R.string.template_task_filter_cleaning)
+        val doneToday = hasContentDescription(text(R.string.task_done_today_named).format(cleaning))
+        compose.onNode(doneToday).performClick()
+        compose.waitForText(text(R.string.task_done_today_already))
+        compose.waitForText(text(R.string.task_last_entry).format("hoy"))
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(text(R.string.item_detail_hint)).fetchSemanticsNodes().isEmpty() }
+
+        // The pencil opens the task form, which says when it will notify.
+        compose.onNodeWithContentDescription(text(R.string.task_edit_named).format(cleaning)).performClick()
+        compose.waitForText(
+            "Toca el 19-07-2027. Te avisaré el 12-07-2027 (7 días antes) y ese mismo día, a las 09:00. " +
+                "Si se te pasa, te volveré a avisar cada 7 días hasta que lo anotes.",
+        )
+        compose.onNodeWithText(text(R.string.task_form_repeat_overdue)).performScrollTo().performClick()
+        compose.waitForText("Si se te pasa, no volveré a avisar.", substring = true)
     }
 
     @Test

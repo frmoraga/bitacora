@@ -21,6 +21,7 @@
     <string name="action_more">Más opciones</string>
     <string name="action_share">Compartir</string>
     <string name="action_record">Registrar</string>
+    <string name="action_undo">Deshacer</string>
     <string name="action_clear_search">Borrar búsqueda</string>
     <string name="action_discard">Descartar</string>
     <string name="action_keep_editing">Seguir editando</string>
@@ -396,6 +397,9 @@
     <string name="starting_point_new_category">%1$s (nueva)</string>
     <string name="starting_point_no_repeat">No se repite</string>
     <string name="starting_point_expiry_hint">Se te avisará %1$d días antes.</string>
+    <string name="starting_point_change">Cambiar</string>
+    <string name="starting_point_change_done">Listo</string>
+    <string name="starting_point_change_hint">Lo demás se ajusta después en la actividad.</string>
     <string name="action_clear_date">Quitar fecha</string>
     <string name="error_meter_needs_date">Indica cuándo fue</string>
     <string name="template_not_found">Esta plantilla no existe.</string>
@@ -506,8 +510,21 @@
     <string name="item_new_reminder">Nuevo recordatorio</string>
     <string name="item_manual_reminders">Recordatorios</string>
     <string name="task_no_entries_repeating">Sin registros: anota la última vez</string>
-    <string name="task_reminders_off">Recordatorios apagados</string>
     <string name="task_next_due">Próximo: %1$s</string>
+    <string name="task_done_today">Lo hice hoy</string>
+    <string name="task_done_today_named">Lo hice hoy: %1$s</string>
+    <string name="task_done_today_already">Hecho hoy</string>
+    <string name="task_record_details">Registrar…</string>
+    <string name="task_done_today_saved">Anotado hoy: %1$s</string>
+    <string name="task_edit_named">Editar %1$s</string>
+    <plurals name="task_card_advance">
+        <item quantity="one">aviso %d día antes</item>
+        <item quantity="many">aviso %d días antes</item>
+        <item quantity="other">aviso %d días antes</item>
+    </plurals>
+    <string name="task_card_advance_same_day">aviso el mismo día</string>
+    <string name="task_card_no_notices">sin avisos</string>
+    <string name="item_detail_hint">Anota cada vez que lo hagas y te aviso cuando toque de nuevo.</string>
     <string name="item_archive">Archivar</string>
     <string name="item_unarchive">Desarchivar</string>
     <string name="item_archived_banner">Elemento archivado: no aparece en la lista y sus recordatorios no avisan.</string>
@@ -575,6 +592,38 @@
     <string name="task_form_whichever_first">Se avisa por lo que ocurra primero.</string>
     <string name="task_form_remind_me">Recordarme</string>
     <string name="task_form_remind_me_hint">Calcula la próxima fecha cada vez que registras.</string>
+    <string name="task_form_notices">Avisos</string>
+    <string name="task_form_repeat_overdue">Si se me pasa, volver a avisar</string>
+    <plurals name="task_form_repeat_overdue_every">
+        <item quantity="one">Cada día hasta que lo anotes</item>
+        <item quantity="many">Cada %d días hasta que lo anotes</item>
+        <item quantity="other">Cada %d días hasta que lo anotes</item>
+    </plurals>
+    <string name="task_form_repeat_overdue_disabled">Apagado en Ajustes para todas las actividades («No repetir»).</string>
+
+    <!-- "Te avisaré…" in the task form (phase 12) -->
+    <string name="notice_preview_off">No te avisaré, pero en el elemento verás cuándo toca.</string>
+    <string name="notice_preview_ahead">Toca el %1$s. Te avisaré el %2$s (%3$s) y ese mismo día, a las %4$s.</string>
+    <string name="notice_preview_ahead_from_today">Si lo haces hoy, tocará de nuevo el %1$s. Te avisaré el %2$s (%3$s) y ese mismo día, a las %4$s.</string>
+    <string name="notice_preview_on_the_day">Toca el %1$s. Te avisaré ese día a las %2$s.</string>
+    <string name="notice_preview_on_the_day_from_today">Si lo haces hoy, tocará de nuevo el %1$s. Te avisaré ese día a las %2$s.</string>
+    <string name="notice_preview_today">Toca hoy.</string>
+    <string name="notice_preview_overdue">Venció el %1$s.</string>
+    <string name="notice_preview_meter">Te avisaré %1$s de sumar %2$s desde la última vez, según tu ritmo de uso.</string>
+    <string name="notice_preview_meter_same_day">Te avisaré el día en que, según tu ritmo de uso, sumes %1$s desde la última vez.</string>
+    <string name="notice_preview_meter_first">Si sumas %1$s antes de esa fecha, te avisaré antes.</string>
+    <plurals name="notice_preview_repeat">
+        <item quantity="one">Si se te pasa, te volveré a avisar cada día hasta que lo anotes.</item>
+        <item quantity="many">Si se te pasa, te volveré a avisar cada %d días hasta que lo anotes.</item>
+        <item quantity="other">Si se te pasa, te volveré a avisar cada %d días hasta que lo anotes.</item>
+    </plurals>
+    <string name="notice_preview_no_repeat">Si se te pasa, no volveré a avisar.</string>
+    <plurals name="notice_preview_overdue_repeat">
+        <item quantity="one">Te volveré a avisar cada día hasta que lo anotes.</item>
+        <item quantity="many">Te volveré a avisar cada %d días hasta que lo anotes.</item>
+        <item quantity="other">Te volveré a avisar cada %d días hasta que lo anotes.</item>
+    </plurals>
+    <string name="notice_preview_overdue_no_repeat">No volveré a avisar.</string>
 
     <!-- Meter (RF-01, RF-16 to RF-18) -->
     <string name="meter_label_km">Kilometraje</string>

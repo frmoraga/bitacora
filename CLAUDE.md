@@ -28,8 +28,11 @@ suyo de decidir (gustos, prioridades, cambios de alcance) o lo que contradice al
 - Fase 10 (widget): hecha (25-11-2026).
 - Fase 11 (categorías y plantillas): hecha (30-11-2026). 370 tests en verde (1 se salta en Windows),
   lint limpio, build release con R8.
-- Las 12 fases de la sección 15 están hechas. Lo que siga (las ideas de la sección 16 u otras) es
-  alcance nuevo: se acuerda con el usuario y se escribe primero en SPEC.md.
+- Fase 12 (más intuitiva): hecha (17-12-2026). Tarjetas de actividad con "Lo hice hoy", "Cambiar" en
+  Punto de partida, frase "Te avisaré…" y "Si se me pasa" por actividad (base versión 2). 395 tests en verde
+  (1 se salta en Windows), build release con R8.
+- Las 13 fases de la sección 15 (0 a 12) están hechas. Lo que siga es alcance nuevo: se acuerda con el
+  usuario y se escribe primero en SPEC.md.
 
 ## Stack
 
@@ -41,7 +44,7 @@ suyo de decidir (gustos, prioridades, cambios de alcance) o lo que contradice al
 | UI | Jetpack Compose (BOM 2026.11.01), Material 3, color dinámico, edge-to-edge |
 | Navegación | Navigation Compose 2.10 con rutas type-safe (`@Serializable`) |
 | Inyección | Hilt 2.60 con KSP |
-| Base de datos | Room 2.8 con KSP, esquema exportado en `app/schemas/` |
+| Base de datos | Room 2.8 con KSP, esquema versión 2 exportado en `app/schemas/` (`AutoMigration` de 1 a 2) |
 | Ajustes | DataStore Preferences |
 | Segundo plano | WorkManager 2.12 con `@HiltWorker`; AlarmManager solo para los avisos con hora |
 | Fechas | java.time (sin desugaring) |
@@ -92,7 +95,8 @@ cl.francisco.bitacora
 │   ├── schedule            DueDateCalculator, MeterProjection (con estimate), EffectiveDateCalculator,
 │   │                       MeterSummary (resumen y lectura vieja), ReminderStatus, UpcomingAssembler,
 │   │                       WidgetAssembler (filas del widget, privacidad, conteos con bloqueo, 00:01)
-│   ├── reminders           AutoReminderCalculator, NoticePlanner, TimedNoticeCalculator, DailyCheckSchedule,
+│   ├── reminders           AutoReminderCalculator, NoticePlanner, NoticePreview ("Te avisaré…"),
+│   │                       TimedNoticeCalculator, DailyCheckSchedule,
 │   │                       NoticePublisher y ReminderChangeListener (interfaces hacia Android)
 │   ├── repository          interfaces de repositorios, TransactionRunner, AttachmentFiles
 │   ├── usecase             SaveEntry, DeleteEntry, SaveTask, DeleteTask, MergeTasks, SaveMeterReading, DeleteMeterReading,
@@ -106,9 +110,11 @@ cl.francisco.bitacora
 │                           mapeo entidad/modelo, RoomTransactionRunner, DataModule
 └── feature
     ├── upcoming            Próximos: grupos, tarjetas, hoja de acciones y posponer
-    ├── items               lista, detalle (con contador y lecturas) y formulario de elemento (con unidad)
+    ├── items               lista, detalle (contador, lecturas y tarjetas de actividad con "Lo hice hoy" y
+    │                       "Deshacer") y formulario de elemento (con unidad)
     ├── meter               "Actualizar km": diálogo de navegación (dialog<MeterReadingDestination>)
-    ├── tasks               formulario de actividad (repetición, aviso anticipado, Recordarme, eliminar o combinar)
+    ├── tasks               formulario de actividad (repetición, avisos con "Si se me pasa" y la frase de
+    │                       NoticePreviewText, eliminar o combinar)
     ├── entries             formulario (con "Próximo recordatorio" y adjuntos) y detalle de registro, elegir elemento
     ├── attachments         visor de fotos a pantalla completa (PhotoViewerDestination)
     ├── templates           "Nuevo elemento" (plantillas con buscador) y Punto de partida (ofrece crear la
@@ -198,6 +204,13 @@ Detalles que conviene recordar:
   `onCleared` si no se guardó. Los nombres internos son siempre nombres simples (`AttachmentStorage.isPlain`).
 - `BitmapFactory.decodeStream` con `inJustDecodeBounds` siempre devuelve null: el tamaño sale de las
   opciones, no del resultado.
+- Base de datos en versión 2. Un cambio de esquema sube `BitacoraDatabase.VERSION` con su `AutoMigration` y
+  suma un caso a `DatabaseMigrationTest`, que arma la versión anterior desde `app/schemas/`. Los DTOs del
+  respaldo agregan campos opcionales con valor por defecto, sin subir `formatVersion`.
+- "Si se me pasa" (`Task.repeatOverdue`): `NoticePlanner.overdueRepeatDays` da `r = 0` al recordatorio
+  automático de esa actividad; los manuales siguen Ajustes. `TaskDraft.repeatOverdue` nulo conserva el valor.
+- "Lo hice hoy" guarda con `SaveEntry` (fecha de hoy, nada más) y "Deshacer" borra con `DeleteEntry`. No
+  aparece en actividades por km de un elemento con contador.
 
 ## Comandos
 
@@ -260,6 +273,9 @@ En Git Bash: `export JAVA_HOME="C:\\Users\\fmoraga\\.jdks\\jdk-21.0.13+9"` antes
 - Hay 43 plantillas: en tests de punta a punta, buscar la plantilla con el buscador de "Nuevo
   elemento" en vez de desplazarse. En la fila de emojis sugeridos (un `LazyRow`), solo los primeros
   están compuestos.
+- Las tarjetas de actividad dicen "Cada 6 meses · aviso 7 días antes": para buscar solo la repetición usar
+  `substring = true`. Cada "Lo hice hoy" tiene la descripción "Lo hice hoy: actividad" (`task_done_today_named`)
+  y el lápiz "Editar actividad" (`task_edit_named`), para distinguir una tarjeta de otra.
 - Elegir una fecha en tests: el `DatePicker` usa los textos en inglés de Material 3 en Robolectric.
   Tocar "Switch to text input mode", escribir los dígitos "MMddyyyy" en el campo del diálogo y luego
   "Aceptar" (`TemplateFlowTest`).

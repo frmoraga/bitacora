@@ -125,7 +125,7 @@ class MeterFlowTest {
         compose.waitForText("Camioneta")
         compose.onNodeWithText("Camioneta").performClick()
         compose.waitForText("45.400 km · actualizado hace 4 meses · ~60 km/día")
-        compose.onNodeWithText("Cada 6 meses o 10.000 km").assertExists()
+        compose.onNodeWithText("Cada 6 meses o 10.000 km", substring = true).assertExists()
         compose.onNodeWithText("24-12-2026", substring = true).assertExists()
         compose.onNodeWithText("faltan ~2.080 km").assertExists()
 

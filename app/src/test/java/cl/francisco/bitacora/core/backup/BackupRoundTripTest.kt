@@ -55,6 +55,8 @@ class BackupRoundTripTest {
     private suspend fun seed() = with(source) {
         val car = newItem("Auto", "Vehículos", meterUnit = "km")
         val oil = newTask(car, "Cambio de aceite", Recurrence(TimeInterval(6, IntervalUnit.MONTHS), meter = 10_000), advanceDays = 14)
+        // "Si se me pasa: no volver a avisar" travels in the backup too.
+        tasks.update(oil.copy(repeatOverdue = false))
         saveMeterReading(MeterReadingDraft(itemId = car.id, date = d("10-01-2026"), value = 40_000))
         storage.pendingFile("boleta.jpg").apply { parentFile?.mkdirs() }.writeBytes(byteArrayOf(1, 2, 3))
         storage.commit(listOf("boleta.jpg"))
@@ -110,6 +112,12 @@ class BackupRoundTripTest {
         assertEquals(before.reminders.filter { it.isPending }.map { it.id }.toSet(), target.changes.batches.single())
         assertEquals(listOf(false), target.dailyCheck.ensured)
         assertFalse(File(target.context.cacheDir, "import").exists())
+    }
+
+    @Test
+    fun `tasks from backups made before phase 12 keep repeating overdue notices`() {
+        val json = """{"id":1,"itemId":1,"name":"Control","advanceDays":7,"createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"}"""
+        assertTrue(BackupFormat.json.decodeFromString(TaskDto.serializer(), json).repeatOverdue)
     }
 
     @Test

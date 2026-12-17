@@ -16,7 +16,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -57,6 +60,7 @@ import cl.francisco.bitacora.core.ui.components.TimeIntervalFields
 import cl.francisco.bitacora.core.ui.theme.BitacoraTheme
 import cl.francisco.bitacora.domain.model.IntervalUnit
 import cl.francisco.bitacora.domain.model.Task
+import cl.francisco.bitacora.domain.reminders.NoticePreview
 import cl.francisco.bitacora.domain.usecase.TaskError
 
 /** Callbacks of the task form, grouped to keep the screen signature readable. */
@@ -70,6 +74,7 @@ data class TaskFormActions(
     val onMeterIntervalChange: (String) -> Unit = {},
     val onAdvanceDaysChange: (Int) -> Unit = {},
     val onRemindersEnabledChange: (Boolean) -> Unit = {},
+    val onRepeatOverdueChange: (Boolean) -> Unit = {},
     val onSave: () -> Unit = {},
     val onDeleteRequest: () -> Unit = {},
     val onDeleteConfirm: () -> Unit = {},
@@ -96,6 +101,7 @@ fun TaskFormRoute(
             onMeterIntervalChange = viewModel::onMeterIntervalChange,
             onAdvanceDaysChange = viewModel::onAdvanceDaysChange,
             onRemindersEnabledChange = viewModel::onRemindersEnabledChange,
+            onRepeatOverdueChange = viewModel::onRepeatOverdueChange,
             onSave = viewModel::onSave,
             onDeleteRequest = viewModel::onDeleteRequest,
             onDeleteConfirm = viewModel::onDeleteConfirm,
@@ -227,15 +233,57 @@ private fun TaskFormContent(state: TaskFormUiState, actions: TaskFormActions, mo
                 )
             }
             HorizontalDivider()
-            SwitchRow(
-                text = stringResource(R.string.task_form_remind_me),
-                supportingText = stringResource(R.string.task_form_remind_me_hint),
-                checked = fields.remindersEnabled,
-                onCheckedChange = actions.onRemindersEnabledChange,
+            NoticesSection(state, actions)
+        }
+    }
+}
+
+/** "Avisos": the switch, how early, what happens if it is missed and, last, when it will notify. */
+@Composable
+private fun NoticesSection(state: TaskFormUiState, actions: TaskFormActions) {
+    val fields = state.fields
+    Text(
+        text = stringResource(R.string.task_form_notices),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.semantics { heading() },
+    )
+    SwitchRow(
+        text = stringResource(R.string.task_form_remind_me),
+        supportingText = stringResource(R.string.task_form_remind_me_hint),
+        checked = fields.remindersEnabled,
+        onCheckedChange = actions.onRemindersEnabledChange,
+    )
+    if (fields.remindersEnabled) {
+        AdvanceDaysPicker(selected = fields.advanceDays, onSelect = actions.onAdvanceDaysChange)
+        val repeatDays = state.settingsOverdueRepeatDays
+        SwitchRow(
+            text = stringResource(R.string.task_form_repeat_overdue),
+            supportingText = if (repeatDays > 0) {
+                pluralStringResource(R.plurals.task_form_repeat_overdue_every, repeatDays, repeatDays)
+            } else {
+                stringResource(R.string.task_form_repeat_overdue_disabled)
+            },
+            checked = repeatDays > 0 && fields.repeatOverdue,
+            onCheckedChange = actions.onRepeatOverdueChange,
+            enabled = repeatDays > 0,
+        )
+    }
+    state.preview?.let { NoticePreviewCard(it, state.meterUnit) }
+}
+
+@Composable
+private fun NoticePreviewCard(preview: NoticePreview, meterUnit: String?) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
+            Icon(Icons.Filled.Notifications, contentDescription = null)
+            Text(
+                text = noticePreviewText(preview, meterUnit),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(start = 12.dp),
             )
-            if (fields.remindersEnabled) {
-                AdvanceDaysPicker(selected = fields.advanceDays, onSelect = actions.onAdvanceDaysChange)
-            }
         }
     }
 }
@@ -341,6 +389,16 @@ private fun TaskFormScreenPreview() {
                     byMeter = true,
                     meterInterval = "10000",
                     advanceDays = 14,
+                ),
+                settingsOverdueRepeatDays = 7,
+                preview = NoticePreview.Scheduled(
+                    due = java.time.LocalDate.of(2027, 1, 10),
+                    fromToday = false,
+                    advanceDays = 14,
+                    meterInterval = 10_000,
+                    overdueRepeatDays = 7,
+                    notifyTime = java.time.LocalTime.of(9, 0),
+                    today = java.time.LocalDate.of(2026, 11, 19),
                 ),
             ),
             actions = TaskFormActions(),

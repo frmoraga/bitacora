@@ -7,6 +7,7 @@ import cl.francisco.bitacora.domain.model.IntervalUnit
 import cl.francisco.bitacora.domain.model.Item
 import cl.francisco.bitacora.domain.model.Recurrence
 import cl.francisco.bitacora.domain.model.TimeInterval
+import cl.francisco.bitacora.domain.reminders.NoticePreview
 import cl.francisco.bitacora.domain.usecase.EntryDraft
 import cl.francisco.bitacora.domain.usecase.TaskError
 import cl.francisco.bitacora.navigation.TaskFormDestination
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -52,7 +54,52 @@ class TaskFormViewModelTest {
         app.deleteTask,
         app.mergeTasks,
         app.permissionRequester,
+        app.time,
     )
+
+    @Test
+    fun `the notice preview follows the fields from the last entry`() = runTest {
+        val cleaning = app.newTask(dentist, "Limpieza", Recurrence(TimeInterval(3, IntervalUnit.MONTHS)))
+        app.saveEntry(EntryDraft(itemId = dentist.id, taskId = cleaning.id, date = d("10-09-2026")))
+        val vm = viewModel(cleaning.id)
+
+        val first = vm.uiState.first { it.preview != null }.preview as NoticePreview.Scheduled
+        assertEquals(d("10-12-2026"), first.due)
+        assertFalse(first.fromToday)
+        assertEquals(7, first.overdueRepeatDays)
+
+        vm.onIntervalValueChange("8")
+        assertEquals(d("10-05-2027"), (vm.uiState.first { it.fields.intervalValue == "8" }.preview as NoticePreview.Scheduled).due)
+        vm.onIntervalValueChange("")
+        assertNull(vm.uiState.first { it.fields.intervalValue.isEmpty() }.preview)
+        vm.onIntervalValueChange("8")
+
+        vm.onRepeatOverdueChange(false)
+        val quiet = vm.uiState.first { !it.fields.repeatOverdue }.preview as NoticePreview.Scheduled
+        assertEquals(0, quiet.overdueRepeatDays)
+        vm.onSave()
+        vm.uiState.first { it.done }
+        val saved = requireNotNull(app.tasks.get(cleaning.id))
+        assertFalse(saved.repeatOverdue)
+        assertEquals(Recurrence(TimeInterval(8, IntervalUnit.MONTHS)), saved.recurrence)
+    }
+
+    @Test
+    fun `a new task previews from today and follows the Settings repetition`() = runTest {
+        app.settings.update { it.copy(overdueRepeatDays = 0) }
+        val vm = viewModel()
+        assertNull(vm.uiState.first { !it.loading }.preview)
+        vm.onByTimeChange(true)
+        vm.onIntervalValueChange("6")
+        val state = vm.uiState.first { it.preview != null }
+        val preview = state.preview as NoticePreview.Scheduled
+        assertTrue(preview.fromToday)
+        assertEquals(d("19-05-2027"), preview.due)
+        assertEquals(0, state.settingsOverdueRepeatDays)
+
+        vm.onRemindersEnabledChange(false)
+        assertEquals(NoticePreview.RemindersOff, vm.uiState.first { !it.fields.remindersEnabled }.preview)
+    }
 
     @Test
     fun `creates a task that does not repeat and rejects duplicates`() = runTest {

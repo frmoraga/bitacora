@@ -1,6 +1,7 @@
 package cl.francisco.bitacora.core.database
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -22,7 +23,9 @@ import cl.francisco.bitacora.core.database.entity.MeterReadingEntity
 import cl.francisco.bitacora.core.database.entity.ReminderEntity
 import cl.francisco.bitacora.core.database.entity.TaskEntity
 
-/** Version 1 of the schema (SPEC §6). Exported schemas live in app/schemas/ for future migrations. */
+/**
+ * The schema (SPEC §6), exported to app/schemas/. Version 2 (phase 12) adds `tasks.repeat_overdue`.
+ */
 @Database(
     entities = [
         CategoryEntity::class,
@@ -35,6 +38,7 @@ import cl.francisco.bitacora.core.database.entity.TaskEntity
     ],
     version = BitacoraDatabase.VERSION,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 abstract class BitacoraDatabase : RoomDatabase() {
@@ -56,7 +60,7 @@ abstract class BitacoraDatabase : RoomDatabase() {
 
     companion object {
         /** Schema version; backups record it in their manifest. */
-        const val VERSION = 1
+        const val VERSION = 2
         const val FILE_NAME = "bitacora.db"
 
         /**
